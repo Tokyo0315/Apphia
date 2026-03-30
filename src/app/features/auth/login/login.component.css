@@ -1,0 +1,32 @@
+#Login {
+    /* background-image: url("../../../../assets/background_login.webp");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat; */
+
+    background-color: rgba(46, 125, 50, 0.3);
+}
+
+button{
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.recaptcha-container {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.recaptcha-container > div {
+  transform: scale(1);
+  transform-origin: center;
+}
+
+@media (min-width: 640px) {
+  .recaptcha-container > div {
+    transform: scale(1.15);
+  }
+}

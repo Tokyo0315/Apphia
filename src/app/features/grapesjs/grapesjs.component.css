@@ -1,0 +1,112 @@
+/* Root */
+:root {
+    --gjs-main-color: white;
+    --gjs-arrow-color: black; /* Change to your desired color */
+    --gjs-font-color: black;
+}
+
+/* Scrollbar */
+.gjs-editor-cont ::-webkit-scrollbar {
+    width: 0.5rem !important;
+    background-color: #f5f5f5 !important;
+}
+.gjs-editor-cont ::-webkit-scrollbar-thumb {
+    border-radius: 1rem !important;
+    -webkit-box-shadow: inset 0 0 0.25rem rgba(0, 0, 0, 0.1) !important;
+    background-color: #c6c6c6 !important;
+}
+.gjs-editor-cont ::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 0.25rem rgba(0, 0, 0, 0.1) !important;
+    background-color: #f5f5f5 !important;
+    border-radius: 1rem !important;
+}
+
+.CodeMirror-vscrollbar ::-webkit-scrollbar {
+    width: 0.5rem !important;
+    background-color: #000000 !important;
+}
+.CodeMirror-vscrollbar ::-webkit-scrollbar-thumb {
+    border-radius: 1rem !important;
+    -webkit-box-shadow: inset 0 0 0.25rem rgba(0, 0, 0, 0.1) !important;
+    background-color: #000000 !important;
+}
+.CodeMirror-vscrollbar ::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 0.25rem rgba(0, 0, 0, 0.1) !important;
+    background-color: #000000 !important;
+    border-radius: 1rem !important;
+}
+
+.CodeMirror-hscrollbar ::-webkit-scrollbar {
+    width: 0.5rem !important;
+    background-color: #000000 !important;
+}
+.CodeMirror-hscrollbar ::-webkit-scrollbar-thumb {
+    border-radius: 1rem !important;
+    -webkit-box-shadow: inset 0 0 0.25rem rgba(0, 0, 0, 0.1) !important;
+    background-color: #000000 !important;
+}
+.CodeMirror-hscrollbar ::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 0.25rem rgba(0, 0, 0, 0.1) !important;
+    background-color: #000000 !important;
+    border-radius: 1rem !important;
+}
+
+/* Theme */
+.gjs-pn-views .gjs-pn-buttons {
+    justify-content: end !important;
+}
+
+.gjs-cv-canvas-bg {
+    background-color: rgba(0, 0, 0, 0.45);
+}
+.gjs-one-bg {
+    background-color: #f7f7f7 !important;
+}
+.gjs-three-bg {
+    background-color: #000000 !important;
+    color: #f7f7f7 !important;
+}
+.gjs-chk-icon {
+    border-color: black !important;
+}
+
+.gjs-four-color,
+.gjs-four-color-h:hover,
+.gjs-two-color,
+.gjs-sm-field input,
+.gjs-clm-field input,
+.gjs-clm-select input,
+.gjs-sm-field select,
+.gjs-clm-field select,
+.gjs-clm-select select {
+    color: #000000 !important;
+}
+
+.gjs-pn-btn {
+    border: 1px solid #000000 !important;
+}
+
+.CodeMirror,
+.CodeMirror-gutters,
+#gjs-cm-code,
+#gjs-cm-title {
+    background-color: #000000 !important;
+}
+
+.gjs-am-assets-header {
+    display: none !important;
+}
+.gjs-am-assets {
+    height: 100% !important;
+}
+
+/* Modals */
+.modal-sm .gjs-mdl-dialog {
+    max-width: 40rem;
+}
+.modal-md .gjs-mdl-dialog {
+    max-width: 48rem;
+}
+.modal-lg .gjs-mdl-dialog {
+    max-width: 64rem;
+}

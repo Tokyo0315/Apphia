@@ -1,0 +1,866 @@
+<div class="relative z-50">
+    <!-- Backdrop -->
+    <div class="fixed inset-0 bg-gray-500/75 transition-opacity" (click)="close()"></div>
+
+    <div class="crud-modal-scrollbar fixed inset-0 z-50 overflow-y-auto p-3 md:mx-auto md:w-4xl">
+        <div class="flex min-h-full items-center justify-center text-center">
+            <form
+                *ngIf="
+                    action.includes('Create') ||
+                    action.includes('Read') ||
+                    action.includes('Update') ||
+                    action.includes('Switch')
+                "
+                class="relative w-full transform overflow-hidden rounded-lg bg-white text-left shadow-xl transition-all"
+                [formGroup]="dynamicForm"
+            >
+                <!-- Header -->
+                <section class="flex items-center justify-between gap-5 bg-[#2E7D3233] px-4.5 py-2.5">
+                    <div class="flex items-center gap-1.5">
+                        <svg-icon src="{{ icon }}" [class]="'size-3.5 fill-black sm:size-4'" [applyClass]="true" />
+                        <span class="text-base md:text-lg">{{
+                            page['label'] === 'Workflow Process' && action === 'Create' ? 'Create Workflow' : (action.includes("Page") ? "" : action + " ") + page["label"]
+                        }}</span>
+                    </div>
+
+                    <svg-icon
+                        src="assets/icon_close.svg"
+                        [class]="'size-3.5 cursor-pointer fill-[#333333] hover:fill-black sm:size-4'"
+                        [applyClass]="true"
+                        (click)="close()"
+                    />
+                </section>
+
+                <!-- Content -->
+                <section class="flex flex-col gap-6 bg-white p-6">
+                    <div class="grid grid-cols-12 gap-x-3 gap-y-4">
+                        <!-- ========== TYPES ========== -->
+                        <div
+                            *ngFor="let field of fields; let i = index"
+                            class="flex flex-col gap-0.5"
+                            [ngClass]="{
+                                'mt-2': field.type === 'title' && i !== 0,
+                                '-mt-3': field.type === 'caption',
+                                'gap-0.5': field.type !== 'title',
+                            }"
+                            [class]="field.class"
+                        >
+                            <section
+                                *ngIf="field.array; else normalField"
+                                [formArrayName]="field.key"
+                                class="flex flex-col gap-2.5"
+                            >
+                                <ng-container>
+                                    <div
+                                        *ngFor="let group of getFormArray(field.key).controls; let j = index"
+                                        [formGroupName]="j"
+                                        class="relative grid w-full grid-cols-12 gap-x-3 gap-y-4 rounded-lg bg-gray-100 px-4.5 pb-4.5 shadow-sm"
+                                        [ngClass]="action.includes('Read') ? 'pt-4.5' : 'pt-10'"
+                                    >
+                                        <svg-icon
+                                            *ngIf="
+                                                getFormArrayLength(field.key) > 0 &&
+                                                !action.includes('Read') &&
+                                                (page['label'] !== 'Workflow Process' || getFormArrayLength(field.key) > 1)
+                                            "
+                                            src="assets/icon_close.svg"
+                                            [class]="
+                                                'absolute top-1.5 right-1.5 size-3.5 cursor-pointer fill-[#333333] hover:fill-black sm:size-4'
+                                            "
+                                            [applyClass]="true"
+                                            (click)="onRemoveArray(field.key, j)"
+                                        />
+
+                                        <div
+                                            *ngFor="let child of field.item; let k = index"
+                                            class="flex flex-col gap-0.5"
+                                            [ngClass]="{
+                                                'mt-2': child.type === 'title' && k !== 0,
+                                                '-mt-3': child.type === 'caption',
+                                                'gap-0.5': child.type !== 'title',
+                                            }"
+                                            [class]="child.class"
+                                        >
+                                            <!-- SPACE -->
+                                            <ng-container *ngIf="child.type === 'space'"> </ng-container>
+
+                                            <!-- TITLE -->
+                                            <ng-container *ngIf="child.type === 'title'">
+                                                <span class="text-base font-bold md:text-lg">{{ child.label }}</span>
+                                            </ng-container>
+
+                                            <!-- CAPTION -->
+                                            <ng-container *ngIf="child.type === 'caption'">
+                                                <span class="text-xs italic">{{ child.label }}</span>
+                                            </ng-container>
+
+                                            <!-- ===== FORM FIELDS ===== -->
+                                            <ng-container
+                                                *ngIf="
+                                                    child.type !== 'title' &&
+                                                    child.type !== 'caption' &&
+                                                    child.type !== 'space'
+                                                "
+                                            >
+                                                <!-- LABEL -->
+                                                <label
+                                                    *ngIf="child.type !== 'checkbox'"
+                                                    class="text-sm font-medium text-gray-700"
+                                                    [for]="child.key"
+                                                >
+                                                    {{ child.label }}
+                                                    <span class="text-red-500">{{ child.required ? "*" : "" }}</span>
+                                                </label>
+
+                                                <!-- INPUT -->
+                                                <input
+                                                    *ngIf="
+                                                        child.type !== 'select' &&
+                                                        child.type !== 'select_inline' &&
+                                                        child.type !== 'radio' &&
+                                                        child.type !== 'textarea' &&
+                                                        child.type !== 'checkbox' &&
+                                                        child.type !== 'image'
+                                                    "
+                                                    [type]="child.type"
+                                                    [id]="child.key"
+                                                    [name]="child.key"
+                                                    [placeholder]="child.placeholder"
+                                                    class="block w-full rounded-md border-2 border-gray-300 bg-white p-2 transition-all duration-300 ease-in-out outline-none focus:border-[#2E7D32] sm:text-sm"
+                                                    [required]="child.required"
+                                                    [formControlName]="child.key"
+                                                    [step]="child.type === 'number' ? child.step : null"
+                                                    [attr.min]="
+                                                        child.type === 'date' && child.key === 'to'
+                                                            ? dynamicForm.get(`${field.key}.${j}.from`)?.value
+                                                            : (child.type === 'number' || child.type === 'date') && child.min != null
+                                                            ? child.min
+                                                            : null
+                                                    "
+                                                    [attr.max]="
+                                                        (child.type === 'number' || child.type === 'date') &&
+                                                        child.max != null
+                                                            ? child.max
+                                                            : null
+                                                    "
+                                                    [attr.minlength]="
+                                                        child.type === 'text' && child.min != null ? child.min : null
+                                                    "
+                                                    [attr.maxlength]="
+                                                        child.type === 'text' && child.max != null ? child.max : null
+                                                    "
+                                                    (input)="onInput($event, child, field.key, j)"
+                                                />
+
+                                                <div *ngIf="child.type === 'checkbox'" class="flex flex-row gap-1.5">
+                                                    <input
+                                                        [formControlName]="child.key"
+                                                        type="checkbox"
+                                                        [id]="child.key + '_' + j"
+                                                        [required]="child.required"
+                                                        class="cursor-pointer rounded-md border-2 border-gray-300 bg-white p-4.5 transition-all duration-300 ease-in-out outline-none checked:bg-[#2E7D32] sm:text-sm"
+                                                    />
+
+                                                    <label
+                                                        class="cursor-pointer text-sm font-medium text-gray-700 transition-all duration-300 ease-in-out"
+                                                        [for]="child.key + '_' + j"
+                                                    >
+                                                        {{ child.label }}
+                                                        <span class="text-red-500">{{
+                                                            child.required ? "*" : ""
+                                                        }}</span>
+                                                    </label>
+                                                </div>
+
+                                                <!-- IMAGE -->
+                                                <div
+                                                    *ngIf="child.type === 'image'"
+                                                    class="relative max-h-100 min-h-100 rounded-md border-2 border-gray-300 p-2"
+                                                >
+                                                    <img
+                                                        *ngIf="imagePreview"
+                                                        [src]="imagePreview"
+                                                        alt="Image preview"
+                                                        class="h-full w-full object-scale-down"
+                                                    />
+
+                                                    <div class="absolute inset-0 flex" *ngIf="action !== 'Read'">
+                                                        <label
+                                                            class="flex flex-1 items-center justify-center transition-all duration-300 ease-in-out hover:bg-[#4a556526]"
+                                                            [ngClass]="{
+                                                                'cursor-pointer': action !== 'Read',
+                                                                'cursor-default': action === 'Read',
+                                                                'opacity-0 hover:opacity-40': imagePreview,
+                                                                'opacity-100': !imagePreview,
+                                                            }"
+                                                        >
+                                                            <span
+                                                                class="flex flex-col items-center gap-0.5 rounded-md px-2 py-1.5 text-xs font-medium sm:text-sm"
+                                                                [ngClass]="{
+                                                                    'bg-gray-400': imagePreview,
+                                                                    'bg-transparent': !imagePreview,
+                                                                }"
+                                                            >
+                                                                <svg-icon
+                                                                    src="assets/icon_upload_image.svg"
+                                                                    [class]="'size-5.5 fill-black sm:size-6'"
+                                                                    [applyClass]="true"
+                                                                />
+                                                                {{ imagePreview ? "Change Image" : "Upload Image" }}
+                                                            </span>
+                                                            <input
+                                                                type="file"
+                                                                [id]="child.key"
+                                                                [name]="child.key"
+                                                                [placeholder]="child.placeholder"
+                                                                [accept]="child.accept"
+                                                                [required]="action !== 'Read' && child.required"
+                                                                [disabled]="action === 'Read'"
+                                                                (change)="onImageSelected($event)"
+                                                                class="hidden"
+                                                            />
+                                                        </label>
+                                                    </div>
+                                                </div>
+
+                                                <!-- TEXTAREA -->
+                                                <div
+                                                    *ngIf="child.type === 'textarea'"
+                                                    class="rounded-md border-2 border-gray-300"
+                                                >
+                                                    <div class="rounded-t-md bg-[#2E7D3233] p-4"></div>
+                                                    <textarea
+                                                        [id]="child.key"
+                                                        [name]="child.key"
+                                                        [placeholder]="child.placeholder"
+                                                        class="block max-h-40 min-h-20 w-full overflow-auto border-2 border-gray-300 bg-white p-2 transition-all duration-300 ease-in-out outline-none focus:border-[#2E7D32] sm:text-sm"
+                                                        [required]="child.required"
+                                                        [formControlName]="child.key"
+                                                        [attr.minlength]="child.min != null ? child.min : null"
+                                                        [attr.maxlength]="child.max != null ? child.max : null"
+                                                    ></textarea>
+                                                </div>
+
+                                                <!-- SELECT -->
+                                                <div *ngIf="child.type === 'select'" class="relative">
+                                                    <select
+                                                        [id]="child.key"
+                                                        class="peer block w-full appearance-none rounded-md border-2 border-gray-300 bg-white p-2 pr-10 transition-all duration-300 ease-in-out outline-none focus:border-[#2E7D32] sm:text-sm"
+                                                        [required]="child.required"
+                                                        [formControlName]="child.key"
+                                                    >
+                                                        <option
+                                                            *ngFor="let option of child.options"
+                                                            [value]="option.key"
+                                                        >
+                                                            {{ option.label }}
+                                                        </option>
+                                                    </select>
+
+                                                    <div
+                                                        class="pointer-events-none absolute inset-y-0 right-2 flex items-center text-gray-600 transition-all duration-300 ease-in-out peer-open:rotate-180"
+                                                    >
+                                                        <svg-icon
+                                                            src="assets/icon_dropdown.svg"
+                                                            [class]="'size-3.5 fill-black sm:size-4'"
+                                                            [applyClass]="true"
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <div *ngIf="child.type === 'select_inline'" class="relative">
+                                                    <select
+                                                        [id]="child.key"
+                                                        class="block w-full appearance-none border-b-2 border-b-gray-300 px-1 pb-0.5 transition-all duration-300 ease-in-out outline-none focus:border-b-[#2E7D32] sm:text-sm"
+                                                        [required]="action !== 'Read' && child.required"
+                                                        [formControlName]="child.key"
+                                                    >
+                                                        <option
+                                                            *ngFor="let option of child.options"
+                                                            [value]="option.key"
+                                                        >
+                                                            {{ option.label }}
+                                                        </option>
+                                                    </select>
+
+                                                    <div
+                                                        class="pointer-events-none absolute inset-y-0 right-2 flex items-center text-gray-600"
+                                                    >
+                                                        <svg-icon
+                                                            src="assets/icon_dropdown.svg"
+                                                            [class]="'size-3.5 fill-black sm:size-4'"
+                                                            [applyClass]="true"
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <!-- RADIO -->
+                                                <div *ngIf="child.type === 'radio'" class="mt-3 flex flex-row flex-wrap justify-between gap-4">
+                                                    <span
+                                                        *ngFor="let option of child.options"
+                                                        class="flex cursor-pointer items-center gap-3"
+                                                    >
+                                                        <input
+                                                            type="radio"
+                                                            [id]="field.key + '_' + j + '_' + child.key + '_' + option.key"
+                                                            [name]="field.key + '_' + j + '_' + child.key"
+                                                            [value]="option.key"
+                                                            [formControlName]="child.key"
+                                                            [required]="child.required"
+                                                            class="size-5 cursor-pointer border-2 border-gray-300 text-[#2E7D32] transition-all duration-300 ease-in-out focus:ring-[#2E7D32] sm:size-6"
+                                                        />
+                                                        <label
+                                                            [for]="field.key + '_' + j + '_' + child.key + '_' + option.key"
+                                                            class="cursor-pointer text-base font-medium text-gray-700 sm:text-lg"
+                                                        >
+                                                            {{ option.label }}
+                                                        </label>
+                                                    </span>
+                                                </div>
+                                            </ng-container>
+
+                                            <span
+                                                *ngIf="dynamicForm.get(`${field.key}.${j}.${child.key}`)?.touched && dynamicForm.get(`${field.key}.${j}.${child.key}`)?.invalid"
+                                                class="text-xs text-red-400"
+                                            >
+                                                <ng-container
+                                                    *ngIf="getFirstError(`${field.key}.${j}.${child.key}`) === 'required'"
+                                                >
+                                                    <span class="font-semibold">{{ child.label }}</span> is required.
+                                                </ng-container>
+
+                                                <ng-container
+                                                    *ngIf="getFirstError(`${field.key}.${j}.${child.key}`) === 'email' && child.key !== 'emailAddress'"
+                                                >
+                                                    <span class="font-semibold">{{ child.label }}</span> is not valid.
+                                                </ng-container>
+
+                                                <ng-container
+                                                    *ngIf="getFirstError(`${field.key}.${j}.${child.key}`) === 'email' && child.key === 'emailAddress'"
+                                                >
+                                                    <span class="font-semibold">{{ child.label }}</span> must be a valid email address.
+                                                </ng-container>
+
+                                                <ng-container
+                                                    *ngIf="getFirstError(`${field.key}.${j}.${child.key}`) === 'minlength' && child.key === 'contactNo'"
+                                                >
+                                                    <span class="font-semibold">{{ child.label }}</span> must be exactly
+                                                    <span class="font-semibold">{{ child.min }}</span> characters
+                                                </ng-container>
+
+                                                <ng-container
+                                                    *ngIf="getFirstError(`${field.key}.${j}.${child.key}`) === 'minlength' && child.key !== 'contactNo'"
+                                                >
+                                                    <span class="font-semibold">{{ child.label }}</span> must be at
+                                                    least <span class="font-semibold">{{ child.min }}</span> characters
+                                                </ng-container>
+
+                                                <ng-container
+                                                    *ngIf="getFirstError(`${field.key}.${j}.${child.key}`) === 'maxlength'"
+                                                >
+                                                    <span class="font-semibold">{{ child.label }}</span> must be at most
+                                                    <span class="font-semibold">{{ child.max }}</span> characters
+                                                </ng-container>
+
+                                                <ng-container
+                                                    *ngIf="getFirstError(`${field.key}.${j}.${child.key}`) === 'invalidContactNo'"
+                                                >
+                                                    <span class="font-semibold">{{ child.label }}</span> must be at
+                                                    start with 09
+                                                </ng-container>
+
+                                                <ng-container *ngIf="getFirstError(`${field.key}.${j}.${child.key}`) === 'invalidDomain'">
+                                                    <span class="font-semibold">{{ field.label }}</span> must end with &#64;apphia.com or &#64;gmail.com
+                                                </ng-container>
+
+                                                <ng-container
+                                                    *ngIf="getFirstError(`${field.key}.${j}.${child.key}`) === 'min' || getFirstError(`${field.key}.${j}.${child.key}`) === 'max'"
+                                                >
+                                                    <span class="font-semibold">{{ child.label }}</span> must be between
+                                                    <span class="font-semibold">{{ child.min }}</span> and
+                                                    <span class="font-semibold">{{ child.max }}</span>
+                                                </ng-container>
+
+                                                <ng-container
+                                                    *ngIf="getFirstError(`${field.key}.${j}.${child.key}`) === 'duplicateOrder'"
+                                                >
+                                                    <span class="font-semibold">{{ child.label }}</span> cannot be duplicate. Each approver must have a unique order number.
+                                                </ng-container>
+
+                                                <ng-container
+                                                    *ngIf="getFirstError(`${field.key}.${j}.${child.key}`) === 'invalidDomain' && child.key === 'emailAddress'"
+                                                >
+                                                    <span class="font-semibold">{{ child.label }}</span> must end with &#64;apphia.com or &#64;gmail.com
+                                                </ng-container>
+
+                                                <ng-container
+                                                    *ngIf="getFirstError(`${field.key}.${j}.${child.key}`) === 'pattern' && child.key === 'approverName'"
+                                                >
+                                                    <span class="font-semibold">{{ child.label }}</span> can only contain letters, spaces, hyphens, periods, and apostrophes.
+                                                </ng-container>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </ng-container>
+
+                                <button
+                                    *ngIf="
+                                        (page['label'] === 'Workflow Process' && field.key === 'workflowApprovers'
+                                            ? getFormArrayLength(field.key) < 10
+                                            : getFormArrayLength(field.key) < 3) && !action.includes('Read')
+                                    "
+                                    (click)="onAddArray(field.key, field.item)"
+                                    type="button"
+                                    class="mt-2 flex-grow cursor-pointer rounded-md border-1 border-[#2E7D32] px-9 py-3 text-xs leading-none font-medium text-[#2E7D32] transition-all duration-300 ease-in-out hover:bg-[#2E7D32] hover:text-white md:flex-shrink md:text-sm"
+                                >
+                                    {{
+                                        page['label'] === 'Workflow Process' && field.key === 'workflowApprovers'
+                                            ? 'Add Approver'
+                                            : 'Add ' + formatKey(field.key)
+                                    }}
+                                </button>
+                            </section>
+
+                            <ng-template #normalField>
+                                <!-- SPACE -->
+                                <ng-container *ngIf="field.type === 'space'"> </ng-container>
+
+                                <!-- TITLE -->
+                                <ng-container *ngIf="field.type === 'title'">
+                                    <span class="text-base font-bold md:text-lg">{{ field.label }}</span>
+                                </ng-container>
+
+                                <!-- CAPTION -->
+                                <ng-container *ngIf="field.type === 'caption'">
+                                    <span class="text-xs italic">{{ field.label }}</span>
+                                </ng-container>
+
+                                <!-- ===== FORM FIELDS ===== -->
+                                <ng-container
+                                    *ngIf="field.type !== 'title' && field.type !== 'caption' && field.type !== 'space'"
+                                >
+                                    <!-- LABEL -->
+                                    <label
+                                        *ngIf="field.type !== 'checkbox'"
+                                        class="text-sm font-medium text-gray-700"
+                                        [for]="field.key"
+                                    >
+                                        {{ field.label }}
+                                        <span class="text-red-500">{{ field.required ? "*" : "" }}</span>
+                                    </label>
+
+                                    <!-- INPUT -->
+                                    <input
+                                        *ngIf="
+                                            field.type !== 'select' &&
+                                            field.type !== 'select_inline' &&
+                                            field.type !== 'radio' &&
+                                            field.type !== 'textarea' &&
+                                            field.type !== 'checkbox' &&
+                                            field.type !== 'file' &&
+                                            field.type !== 'image'
+                                        "
+                                        [type]="field.type"
+                                        [id]="field.key"
+                                        [name]="field.key"
+                                        [placeholder]="field.placeholder"
+                                        [required]="field.required"
+                                        [formControlName]="field.key"
+                                        [step]="field.type === 'number' ? field.step : null"
+                                        [attr.min]="
+                                            (field.type === 'number' || field.type === 'date') && field.max != null
+                                                ? field.min
+                                                : null
+                                        "
+                                        [attr.max]="
+                                            (field.type === 'number' || field.type === 'date') && field.max != null
+                                                ? field.max
+                                                : null
+                                        "
+                                        [attr.minlength]="field.type === 'text' && field.min != null ? field.min : null"
+                                        [attr.maxlength]="field.type === 'text' && field.max != null ? field.max : null"
+                                        [accept]="field.accept != null ? field.accept : null"
+                                        class="block w-full rounded-md border-2 border-gray-300 bg-white p-2 transition-all duration-300 ease-in-out outline-none focus:border-[#2E7D32] sm:text-sm"
+                                        (input)="onInput($event, field)"
+                                    />
+
+                                    <div *ngIf="field.type === 'checkbox'" class="flex flex-row gap-1.5">
+                                        <input
+                                            [formControlName]="field.key"
+                                            type="checkbox"
+                                            [id]="field.key"
+                                            [required]="field.required"
+                                            class="cursor-pointer rounded-md border-2 border-gray-300 bg-white transition-all duration-300 ease-in-out outline-none checked:bg-[#2E7D32] sm:text-sm"
+                                            
+                                        />
+
+                                        <label
+                                            class="cursor-pointer text-sm font-medium text-gray-700 transition-all duration-300 ease-in-out"
+                                            [for]="field.key"
+                                        >
+                                            {{ field.label }}
+                                            <span class="text-red-500">{{ field.required ? "*" : "" }}</span>
+                                        </label>
+                                    </div>
+
+                                    <!-- <label
+                                        *ngIf="field.type === 'file'"
+                                        [for]="field.key"
+                                        class="cursor-pointer rounded-md border-2 bg-white p-2 transition-all duration-300 ease-in-out outline-none sm:text-sm"
+                                        [ngClass]="
+                                            resumeFile && !action.includes('Read')
+                                                ? 'border-[#2E7D32]'
+                                                : 'border-gray-300'
+                                        "
+                                    >
+                                        {{ resumeFile?.name || "Upload a PDF File" }}
+                                        <input
+                                            [formControlName]="field.key"
+                                            [type]="field.type"
+                                            [id]="field.key"
+                                            [name]="field.key"
+                                            [placeholder]="field.placeholder"
+                                            [required]="field.required"
+                                            [accept]="field.accept != null ? field.accept : null"
+                                            class="hidden"
+                                            (input)="onInput($event, field)"
+                                        />
+                                    </label> -->
+
+                                    <!-- IMAGE -->
+                                    <div
+                                        *ngIf="field.type === 'image'"
+                                        class="relative max-h-100 min-h-100 rounded-md border-2 border-gray-300 p-2"
+                                    >
+                                        <img
+                                            *ngIf="imagePreview"
+                                            [src]="imagePreview"
+                                            alt="Image preview"
+                                            class="h-full w-full object-scale-down"
+                                        />
+
+                                        <div class="absolute inset-0 flex" *ngIf="action !== 'Read'">
+                                            <label
+                                                class="flex flex-1 items-center justify-center transition-all duration-300 ease-in-out hover:bg-[#4a556526]"
+                                                [ngClass]="{
+                                                    'cursor-pointer': action !== 'Read',
+                                                    'cursor-default': action === 'Read',
+                                                    'opacity-0 hover:opacity-40': imagePreview,
+                                                    'opacity-100': !imagePreview,
+                                                }"
+                                            >
+                                                <span
+                                                    class="flex flex-col items-center gap-0.5 rounded-md px-2 py-1.5 text-xs font-medium sm:text-sm"
+                                                    [ngClass]="{
+                                                        'bg-gray-400': imagePreview,
+                                                        'bg-transparent': !imagePreview,
+                                                    }"
+                                                >
+                                                    <svg-icon
+                                                        src="assets/icon_upload_image.svg"
+                                                        [class]="'size-5.5 fill-black sm:size-6'"
+                                                        [applyClass]="true"
+                                                    />
+                                                    {{ imagePreview ? "Change Image" : "Upload Image" }}
+                                                </span>
+                                                <input
+                                                    type="file"
+                                                    [id]="field.key"
+                                                    [name]="field.key"
+                                                    [placeholder]="field.placeholder"
+                                                    [accept]="field.accept"
+                                                    [required]="action !== 'Read' && field.required"
+                                                    [disabled]="action === 'Read'"
+                                                    (change)="onImageSelected($event)"
+                                                    class="hidden"
+                                                />
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- TEXTAREA -->
+                                    <div *ngIf="field.type === 'textarea'">
+                                        <div class="rounded-t-md bg-[#2E7D3233] p-4"></div>
+                                        <textarea
+                                            [id]="field.key"
+                                            [name]="field.key"
+                                            [placeholder]="field.placeholder"
+                                            class="block max-h-40 min-h-20 w-full overflow-auto rounded-b-md border-2 border-gray-300 bg-white p-2 transition-all duration-300 ease-in-out outline-none focus:border-[#2E7D32] sm:text-sm"
+                                            [required]="field.required"
+                                            [formControlName]="field.key"
+                                            [attr.minlength]="field.min != null ? field.min : null"
+                                            [attr.maxlength]="field.max != null ? field.max : null"
+                                        ></textarea>
+                                    </div>
+
+                                    <!-- SELECT -->
+                                    <div *ngIf="field.type === 'select'" class="relative">
+                                        <select
+                                            [id]="field.key"
+                                            class="peer block w-full appearance-none rounded-md border-2 border-gray-300 bg-white p-2 pr-10 transition-all duration-300 ease-in-out outline-none focus:border-[#2E7D32] sm:text-sm"
+                                            [required]="field.required"
+                                            [formControlName]="field.key"
+                                        >
+                                            <option *ngFor="let option of field.options" [value]="option.key">
+                                                {{ option.label }}
+                                            </option>
+                                        </select>
+
+                                        <div
+                                            class="pointer-events-none absolute inset-y-0 right-2 flex items-center text-gray-600 transition-all duration-300 ease-in-out peer-open:rotate-180"
+                                        >
+                                            <svg-icon
+                                                src="assets/icon_dropdown.svg"
+                                                [class]="'size-3.5 fill-black sm:size-4'"
+                                                [applyClass]="true"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div *ngIf="field.type === 'select_inline'" class="relative">
+                                        <select
+                                            [id]="field.key"
+                                            class="block w-full appearance-none border-b-2 border-b-gray-300 px-1 pb-0.5 transition-all duration-300 ease-in-out outline-none focus:border-b-[#2E7D32] sm:text-sm"
+                                            [required]="action !== 'Read' && field.required"
+                                            [formControlName]="field.key"
+                                        >
+                                            <option *ngFor="let option of field.options" [value]="option.key">
+                                                {{ option.label }}
+                                            </option>
+                                        </select>
+
+                                        <div
+                                            class="pointer-events-none absolute inset-y-0 right-2 flex items-center text-gray-600"
+                                        >
+                                            <svg-icon
+                                                src="assets/icon_dropdown.svg"
+                                                [class]="'size-3.5 fill-black sm:size-4'"
+                                                [applyClass]="true"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <!-- RADIO -->
+                                    <div *ngIf="field.type === 'radio'" class="mt-3 flex flex-row flex-wrap justify-between gap-4">
+                                        <span
+                                            *ngFor="let option of field.options"
+                                            class="flex cursor-pointer items-center gap-3"
+                                        >
+                                            <input
+                                                type="radio"
+                                                [id]="field.key + '_' + option.key"
+                                                [name]="field.key"
+                                                [value]="option.key"
+                                                [formControlName]="field.key"
+                                                [required]="field.required"
+                                                class="size-2 cursor-pointer border-2 border-gray-300 text-[#2E7D32] transition-all duration-300 ease-in-out focus:ring-[#2E7D32] sm:size-3"
+                                            />
+                                            <label
+                                                [for]="field.key + '_' + option.key"
+                                                class="cursor-pointer text-base font-medium text-gray-700 sm:text-lg"
+                                            >
+                                                {{ option.label }}
+                                            </label>
+                                        </span>
+                                    </div>
+                                </ng-container>
+
+                                <span
+                                    *ngIf="dynamicForm.get(field.key)?.touched && dynamicForm.get(field.key)?.invalid"
+                                    class="text-xs text-red-400"
+                                >
+                                    <ng-container *ngIf="getFirstError(field.key) === 'required'">
+                                        <span class="font-semibold">{{ field.label }}</span> is required.
+                                    </ng-container>
+
+                                    <ng-container *ngIf="getFirstError(field.key) === 'email'">
+                                        <span class="font-semibold">{{ field.label }}</span> is not valid.
+                                    </ng-container>
+
+                                    <ng-container *ngIf="getFirstError(field.key) === 'invalidDomain'">
+                                        <span class="font-semibold">{{ field.label }}</span> must end with &#64;apphia.com or &#64;gmail.com
+                                    </ng-container>
+
+                                    <ng-container
+                                        *ngIf="getFirstError(field.key) === 'pattern' && field.key === 'approverName'"
+                                    >
+                                        <span class="font-semibold">{{ field.label }}</span> can only contain letters, spaces, hyphens, periods, and apostrophes.
+                                    </ng-container>
+
+                                    <ng-container
+                                        *ngIf="
+                                            getFirstError(field.key) === 'minlength' && field.key === 'contactNumber'
+                                        "
+                                    >
+                                        <span class="font-semibold">{{ field.label }}</span> must be exactly
+                                        <span class="font-semibold">{{ field.min }}</span> characters
+                                    </ng-container>
+
+                                    <ng-container
+                                        *ngIf="
+                                            getFirstError(field.key) === 'minlength' && field.key !== 'contactNumber'
+                                        "
+                                    >
+                                        <span class="font-semibold">{{ field.label }}</span> must be at least
+                                        <span class="font-semibold">{{ field.min }}</span> characters
+                                    </ng-container>
+
+                                    <ng-container *ngIf="getFirstError(field.key) === 'maxlength'">
+                                        <span class="font-semibold">{{ field.label }}</span> must be at most
+                                        <span class="font-semibold">{{ field.max }}</span> characters
+                                    </ng-container>
+
+                                    <ng-container *ngIf="getFirstError(field.key) === 'max' || getFirstError(field.key) === 'min'">
+                                        <span class="font-semibold">{{ field.label }}</span> must be within
+                                        <span class="font-semibold">{{ field.min }} - {{ field.max }}</span>
+                                    </ng-container>
+
+                                    <ng-container *ngIf="getFirstError(field.key) === 'invalidContactNo'">
+                                        <span class="font-semibold">{{ field.label }}</span> must be at start with 09
+                                    </ng-container>
+
+                                    <ng-container *ngIf="getFirstError(field.key) === 'pattern' && field.type === 'text'">
+                                        <span class="font-semibold">{{ field.label }}</span> only accepts letters and numbers
+                                    </ng-container>
+                                </span>
+                            </ng-template>
+                        </div>
+                    </div>
+
+                    <!-- Policy Information -->
+                    <div *ngIf="page['label'] === 'Role'" formArrayName="policyControls" class="flex flex-col gap-4">
+                        <!-- Heading -->
+                        <div class="flex justify-between">
+                            <span class="text-lg font-bold">{{ page["label"] }} Policy Information</span>
+
+                            <button
+                                *ngIf="action !== 'Read'"
+                                (click)="toggleAllSelected()"
+                                type="button"
+                                class="cursor-pointer rounded-md bg-[#283396] px-9 py-2.5 text-xs leading-none font-medium text-white transition-all duration-300 ease-in-out hover:bg-[#202978] md:flex-shrink md:text-sm"
+                            >
+                                Select All
+                            </button>
+                        </div>
+
+                        <!-- Fields -->
+                        <div class="flex flex-col gap-4">
+                            <!-- Policies -->
+                            <div
+                                *ngFor="let policy of policyFields; let i = index"
+                                [formGroupName]="i"
+                                class="rounded-md border-1 border-gray-300"
+                            >
+                                <!-- Header -->
+                                <div class="flex flex-row items-center justify-between bg-[#2E7D3233] p-4">
+                                    <label class="text-sm font-bold md:text-base">{{ policy.label }}</label>
+
+                                    <button
+                                        *ngIf="action !== 'Read'"
+                                        (click)="toggleAllSelectedByPolicy(i)"
+                                        type="button"
+                                        class="cursor-pointer rounded-md bg-[#2d7448] px-9 py-2.5 text-xs leading-none font-medium text-white transition-all duration-300 ease-in-out hover:bg-[#245d3a] md:flex-shrink md:text-sm"
+                                    >
+                                        Select All
+                                    </button>
+                                </div>
+
+                                <!-- Body -->
+                                <div class="flex flex-col gap-2 p-4">
+                                    <span for="role" class="text-xs font-bold md:text-sm">Controls</span>
+
+                                    <div formGroupName="controls" class="flex flex-wrap gap-x-8 gap-y-2">
+                                        <div
+                                            *ngFor="let control of policy.controls"
+                                            class="flex flex-row items-center gap-1"
+                                        >
+                                            <input
+                                                type="checkbox"
+                                                [id]="policy.key + '_' + control.key"
+                                                [name]="policy.key + '_' + control.key"
+                                                [formControlName]="control.key"
+                                                class="size-4 cursor-pointer appearance-none rounded-sm border border-black bg-white checked:bg-black indeterminate:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 forced-colors:appearance-auto"
+                                            />
+                                            <label [for]="policy.key + '_' + control.key" class="text-xs md:text-sm">{{
+                                                control.label
+                                            }}</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Commands -->
+                <section class="flex flex-row gap-3 bg-white px-4.5 py-3">
+                    <button
+                        type="button"
+                        class="flex-grow cursor-pointer rounded-md border-1 border-[#283396] px-9 py-3 text-xs leading-none font-medium text-[#283396] transition-all duration-300 ease-in-out hover:bg-[#283396] hover:text-white md:flex-shrink md:text-sm"
+                        (click)="close()"
+                    >
+                        {{ action === "Read" ? "Close" : "Cancel" }}
+                    </button>
+
+                    <!-- <button
+                        *ngIf="page['label'] === 'System Security'"
+                        type="button"
+                        class="flex-grow cursor-pointer rounded-md border border-[#BE3232] px-9 py-3 text-xs leading-none font-medium text-[#BE3232] transition-all duration-300 ease-in-out hover:bg-[#BE3232] hover:text-white md:flex-shrink md:text-sm"
+                        (click)="close()"
+                    >
+                        Disable Timeout
+                    </button> -->
+
+                    <!-- CREATE / UPDATE / DELETE -->
+                    <button
+                        *ngIf="action.includes('Create') || action.includes('Update') || action.includes('Delete')"
+                        type="submit"
+                        class="flex-grow cursor-pointer place-items-center rounded-md bg-[#2E7D32] fill-white px-9 py-3 text-xs leading-none font-medium text-white transition-all duration-300 ease-in-out hover:bg-[#12512a] disabled:cursor-default disabled:bg-[#45845d] md:flex-shrink md:text-sm"
+                        (click)="send(dynamicForm)"
+                        (disable)="(loading)"
+                    >
+                        {{ action.includes("Create") ? "Create" : action.includes("Update") ? "Update" : "Delete" }}
+                    </button>
+                </section>
+            </form>
+
+            <div
+                *ngIf="action.includes('Delete') || action.includes('Restore')"
+                class="relative w-full transform overflow-hidden rounded-lg bg-white text-left shadow-xl transition-all"
+            >
+                <!-- Header -->
+                <section class="flex items-center gap-1.5 bg-[#2E7D3233] px-4.5 py-2.5">
+                    <svg-icon src="{{ icon }}" [class]="'size-3.5 fill-black sm:size-4'" [applyClass]="true" />
+                    <span class="text-base md:text-lg">{{
+                        (action.includes("Page") ? "" : action + " ") + page["label"]
+                    }}</span>
+                </section>
+
+                <!-- Content -->
+                <section class="flex flex-row gap-2.5 bg-white p-6">
+                    <span>{{ message["main"] }}</span>
+                    <span class="font-bold">{{ message["item"] }}</span>
+                    <span>{{ message["punctuation"] }}</span>
+                </section>
+
+                <!-- Commands -->
+                <section class="flex flex-row gap-3 bg-white px-4.5 py-3">
+                    <button
+                        type="button"
+                        class="flex-grow cursor-pointer rounded-md border-1 border-[#283396] px-9 py-3 text-xs leading-none font-medium text-[#283396] transition-all duration-300 ease-in-out hover:bg-[#283396] hover:text-white md:flex-shrink md:text-sm"
+                        (click)="close()"
+                    >
+                        No
+                    </button>
+
+                    <!-- CREATE / UPDATE / DELETE -->
+                    <button
+                        type="button"
+                        class="flex-grow cursor-pointer rounded-md bg-[#2E7D32] px-9 py-3 text-xs leading-none font-medium text-white transition-all duration-300 ease-in-out hover:bg-[#12512a] md:flex-shrink md:text-sm"
+                        (click)="send(dynamicForm)"
+                        (disable)="(loading)"
+                    >
+                        Yes
+                    </button>
+                </section>
+            </div>
+        </div>
+    </div>
+</div>

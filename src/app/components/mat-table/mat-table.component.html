@@ -1,0 +1,17 @@
+<div class="w-full">
+    <!-- Table -->
+    <div class="overflow-x-auto rounded-lg border">
+        <table mat-table [dataSource]="dataSource" class="w-full min-w-[60rem]">
+            <!-- Dynamic Columns -->
+            <ng-container *ngFor="let column of displayedColumns" [matColumnDef]="column">
+                <th mat-header-cell *matHeaderCellDef [ngClass]="headerClass">
+                    {{ columnLabels[column] || column | titlecase }}
+                </th>
+                <td mat-cell *matCellDef="let element">{{ element[column] }}</td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+    </div>
+</div>

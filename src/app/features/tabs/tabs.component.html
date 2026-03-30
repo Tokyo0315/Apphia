@@ -1,0 +1,382 @@
+<div *ngIf="isLoading" class="flex h-full flex-col items-center justify-center">
+    <app-loading class="flex flex-grow items-center justify-center"></app-loading>
+</div>
+
+<app-error *ngIf="!isLoading && !activeItem['show']"></app-error>
+
+<main *ngIf="!isLoading && activeItem['show']" class="flex h-screen flex-col lg:flex-row">
+    <!-- Sidebar Navigation -->
+    <section
+        *ngIf="isMobileScreen"
+        id="navigation"
+        class="flex flex-col gap-8 bg-[#F7F7F7] px-4 py-8 transition-all duration-300 ease-in-out"
+        [ngClass]="{ 'w-[21rem]': isOpen, 'w-20': !isOpen }"
+    >
+        <div class="flex justify-center">
+            <button class="flex cursor-pointer items-center gap-2.5 focus:outline-none" (click)="toggleSidebar()">
+                <img
+                    src="assets/logo_apphia.svg"
+                    alt="Apphia Logo"
+                    class="h-[40px] w-[40px] rounded-full transition-all duration-300 ease-in-out hover:shadow-sm hover:shadow-black"
+                />
+                <span class="line-clamp-2 text-left font-[#001333] text-xs font-bold uppercase" *ngIf="isOpen">
+                    Apphia Foods Corporation
+                </span>
+            </button>
+        </div>
+
+        <!-- Features Tab -->
+        <div class="flex-1 overflow-y-auto">
+            <nav class="space-y-4">
+                <!-- Dropdown -->
+                <ng-container *ngFor="let item of primaryItems">
+                    <div class="flex flex-col gap-1">
+                        <!-- Dropdown Parent -->
+                        <button
+                            *ngIf="item.show"
+                            (click)="toggleDropdown(item.label)"
+                            id="dropdown"
+                            class="flex w-full cursor-pointer items-center justify-start gap-2.5 rounded-md p-1.5 focus:outline-none"
+                            [ngClass]="{
+                                'justify-start': isOpen,
+                                'justify-center': !isOpen,
+                            }"
+                        >
+                            <svg-icon src="{{ item.icon }}" [class]="'size-4 sm:size-5'" [applyClass]="true" />
+                            <span *ngIf="isOpen" class="truncate text-xs uppercase">{{ item.label }}</span>
+
+                            <!-- Dropdown Indicator -->
+                            <span
+                                *ngIf="isOpen"
+                                class="ml-auto transition-all duration-300 ease-in-out"
+                                [ngClass]="{ 'rotate-180': isDropdownOpen(item.label) }"
+                            >
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    class="size-4"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M19 9l-7 7-7-7"
+                                    />
+                                </svg>
+                            </span>
+                        </button>
+
+                        <!-- Dropdown Children -->
+                        <div
+                            *ngIf="isDropdownOpen(item.label)"
+                            class="space-y-1"
+                            [ngClass]="{
+                                block: isDropdownOpen(item.label),
+                                hidden: !isDropdownOpen(item.label),
+                                'ml-6': isOpen,
+                                'ml-0': !isOpen,
+                            }"
+                        >
+                            <ng-container *ngFor="let child of item.children">
+                                <div
+                                    *ngIf="child.show"
+                                    (click)="setActiveItem(child)"
+                                    [routerLink]="child.link"
+                                    id="tab"
+                                    [title]="child.label"
+                                    class="child-item flex w-full cursor-pointer items-center justify-start gap-2.5 rounded-md p-1.5 focus:outline-none"
+                                    [ngClass]="{
+                                        'justify-start': isOpen,
+                                        'justify-center': !isOpen,
+                                        'bg-[#00000033] text-[#2E7D32]': activeItem === child,
+                                        'text-black': activeItem !== child,
+                                    }"
+                                >
+                                    <img
+                                        *ngIf="child.icon && child.icon.startsWith('http')"
+                                        [src]="child.icon"
+                                        [alt]="child.label"
+                                        class="size-4 object-contain sm:size-5"
+                                    />
+                                    <svg-icon
+                                        *ngIf="!child.icon || !child.icon.startsWith('http')"
+                                        src="{{ child.icon }}"
+                                        [class]="'size-4 sm:size-5'"
+                                        [applyClass]="true"
+                                        [ngClass]="{
+                                            'fill-[#2E7D32]': activeItem === child,
+                                            'fill-black': activeItem !== child,
+                                        }"
+                                    />
+                                    <span *ngIf="isOpen" class="truncate text-xs uppercase">{{ child.label }}</span>
+                                </div>
+                            </ng-container>
+                        </div>
+                    </div>
+                </ng-container>
+            </nav>
+        </div>
+
+        <!-- Other Features Tab -->
+        <div class="w-full self-end">
+            <nav class="space-y-2.5">
+                <div class="flex flex-col gap-1.5">
+                    <div
+                        *ngFor="let item of secondaryItems"
+                        (click)="setActiveItem(item)"
+                        [routerLink]="item.link"
+                        id="tab"
+                        [title]="item.label"
+                        class="flex w-full cursor-pointer items-center justify-start gap-2.5 rounded-md p-1.5 focus:outline-none"
+                        [ngClass]="{
+                            'justify-start': isOpen,
+                            'justify-center': !isOpen,
+                            'bg-[#00000033] text-[#2E7D32]': activeItem.label === item.label,
+                            'text-black': activeItem.label !== item.label,
+                        }"
+                    >
+                        <svg-icon
+                            src="{{ item.icon }}"
+                            [class]="'size-4 sm:size-5'"
+                            [applyClass]="true"
+                            [ngClass]="{
+                                'fill-[#2E7D32]': activeItem.label === item.label,
+                                'fill-black': activeItem.label !== item.label,
+                            }"
+                        />
+                        <span *ngIf="isOpen" class="truncate text-xs uppercase">{{ item.label }}</span>
+                    </div>
+
+                    <button
+                        id="tab"
+                        class="flex w-full cursor-pointer items-center justify-start gap-2.5 rounded-md p-1.5 focus:outline-none"
+                        [ngClass]="{
+                            'justify-start': isOpen,
+                            'justify-center': !isOpen,
+                        }"
+                        (click)="logout()"
+                    >
+                        <svg-icon src="assets/icon_logout.svg" [class]="'size-4 sm:size-5'" [applyClass]="true" />
+                        <span *ngIf="isOpen" class="truncate text-xs uppercase">Logout</span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </section>
+
+    <!-- Mobile Header -->
+    <section
+        *ngIf="!isMobileScreen"
+        class="z-50 flex justify-between gap-3 bg-[#F7F7F7] p-3"
+        [ngClass]="{ 'sticky w-full': isOpen }"
+    >
+        <div class="flex items-center gap-2.5 focus:outline-none">
+            <img src="assets/logo_apphia.svg" alt="Apphia Logo" class="h-[40px] w-[40px]" />
+            <span class="line-clamp-2 text-left font-[#001333] text-xs font-bold uppercase">
+                Apphia Foods Corporation
+            </span>
+        </div>
+
+        <button class="flex cursor-pointer items-center gap-2.5 focus:outline-none" (click)="toggleSidebar()">
+            <svg
+                class="size-6 hover:fill-[#2E7D32]"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+            >
+                <path
+                    *ngIf="!isOpen"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+                />
+                <path *ngIf="isOpen" stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+            </svg>
+        </button>
+    </section>
+
+    <!-- Mobile Navigation -->
+    <section
+        *ngIf="!isMobileScreen"
+        id="navigation"
+        class="fixed inset-0 z-40 flex transform flex-col gap-2.5 bg-[#F7F7F7] p-3 transition-all duration-300 ease-in-out"
+        [ngClass]="{ 'translate-y-0': isOpen, '-translate-y-full': !isOpen }"
+    >
+        <div class="flex justify-between gap-3">
+            <div class="flex cursor-pointer items-center gap-2.5 focus:outline-none">
+                <img src="assets/logo_apphia.svg" alt="Apphia Logo" class="h-[40px] w-[40px]" />
+                <span class="line-clamp-2 text-left font-[#001333] text-xs font-bold uppercase">
+                    Apphia Foods Corporation
+                </span>
+            </div>
+
+            <button class="flex cursor-pointer items-center gap-2.5 focus:outline-none" (click)="toggleSidebar()">
+                <svg
+                    class="size-6"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="1.5"
+                    stroke="currentColor"
+                    aria-hidden="true"
+                    data-slot="icon"
+                >
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Features Tab -->
+        <div class="flex-1 overflow-y-auto">
+            <nav class="space-y-2.5">
+                <!-- Dropdown -->
+                <div class="flex flex-col gap-1" *ngFor="let item of primaryItems">
+                    <!-- Dropdown Parent -->
+                    <button
+                        (click)="toggleDropdown(item.label)"
+                        id="dropdown"
+                        class="flex w-full cursor-pointer items-center justify-start gap-2.5 rounded-md p-1.5 focus:outline-none"
+                    >
+                        <svg-icon src="{{ item.icon }}" [class]="'size-4 sm:size-5'" [applyClass]="true" />
+                        <span *ngIf="isOpen" class="truncate text-xs uppercase">{{ item.label }}</span>
+
+                        <!-- DROPDOWN INDICATOR -->
+                        <span
+                            *ngIf="isOpen"
+                            class="ml-auto transition-all duration-300 ease-in-out"
+                            [ngClass]="{ 'rotate-180': isDropdownOpen(item.label) }"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                class="size-4"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M19 9l-7 7-7-7"
+                                />
+                            </svg>
+                        </span>
+                    </button>
+
+                    <!-- Dropdown Children -->
+                    <div *ngIf="isDropdownOpen(item.label)" class="ml-6 block space-y-1">
+                        <div
+                            *ngFor="let child of item.children"
+                            (click)="setActiveItem(child); toggleSidebar()"
+                            [routerLink]="child.link"
+                            id="tab"
+                            [title]="child.label"
+                            class="child-item flex w-full cursor-pointer items-center justify-start gap-2.5 rounded-md p-1.5 focus:outline-none"
+                            [ngClass]="{
+                                'bg-[#00000033] text-[#2E7D32]': activeItem === child,
+                                'text-black': activeItem !== child,
+                            }"
+                        >
+                            <img
+                                *ngIf="child.icon && child.icon.startsWith('http')"
+                                [src]="child.icon"
+                                [alt]="child.label"
+                                class="size-4 object-contain sm:size-5"
+                            />
+                            <svg-icon
+                                *ngIf="!child.icon || !child.icon.startsWith('http')"
+                                src="{{ child.icon }}"
+                                [class]="'size-4 sm:size-5'"
+                                [applyClass]="true"
+                                [ngClass]="{
+                                    'fill-[#2E7D32]': activeItem === child,
+                                    'fill-black': activeItem !== child,
+                                }"
+                            />
+                            <span class="truncate text-xs uppercase">{{ child.label }}</span>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Other Features Tab -->
+        <div class="w-full self-end">
+            <nav class="space-y-2.5">
+                <div class="flex flex-col gap-1.5">
+                    <div
+                        *ngFor="let item of secondaryItems"
+                        (click)="setActiveItem(item); toggleSidebar()"
+                        [routerLink]="item.link"
+                        id="tab"
+                        [title]="item.label"
+                        class="flex w-full cursor-pointer items-center justify-start gap-2.5 rounded-md p-1.5 focus:outline-none"
+                        [ngClass]="{
+                            'bg-[#00000033] text-[#2E7D32]': activeItem.label === item.label,
+                            'text-black': activeItem.label !== item.label,
+                        }"
+                    >
+                        <svg-icon
+                            src="{{ item.icon }}"
+                            [class]="'size-4 sm:size-5'"
+                            [applyClass]="true"
+                            [ngClass]="{
+                                'fill-[#2E7D32]': activeItem.label === item.label,
+                                'fill-black': activeItem.label !== item.label,
+                            }"
+                        />
+                        <span class="truncate text-xs uppercase">{{ item.label }}</span>
+                    </div>
+
+                    <button
+                        id="tab"
+                        class="flex w-full cursor-pointer items-center justify-start gap-2.5 rounded-md p-1.5 focus:outline-none"
+                        (click)="logout()"
+                    >
+                        <svg-icon src="assets/icon_logout.svg" [class]="'size-4 sm:size-5'" [applyClass]="true" />
+                        <span class="truncate text-xs uppercase">Logout</span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </section>
+
+    <!-- Content -->
+    <section id="content" class="flex flex-1 flex-col bg-white">
+        <!-- Header -->
+        <header class="mb-8 flex px-3 pt-3 lg:px-8 lg:pt-8">
+            <div class="flex flex-1 items-center gap-2.5">
+                <img
+                    *ngIf="activeItem.icon && activeItem.icon.startsWith('http')"
+                    [src]="activeItem.icon"
+                    [alt]="activeItem.label"
+                    class="size-4 object-contain sm:size-5"
+                />
+                <svg-icon
+                    *ngIf="!activeItem.icon || !activeItem.icon.startsWith('http')"
+                    src="{{ activeItem.icon }}"
+                    [class]="'size-4 sm:size-5'"
+                    [applyClass]="true"
+                />
+                <span class="truncate text-center text-lg font-bold">{{ activeItem.label }}</span>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-0.5">
+                    <svg-icon src="assets/icon_user_current.svg" [class]="'size-4 sm:size-5'" [applyClass]="true" />
+                    <span class="truncate text-center text-xs font-semibold uppercase">AFC Admin</span>
+                </div>
+                <span class="rounded-full bg-[#2E7D32] px-2 py-1 text-center text-[0.625rem] font-bold text-white"
+                    >Admin</span
+                >
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="h-full overflow-y-auto p-3 lg:p-8">
+            <router-outlet></router-outlet>
+        </div>
+    </section>
+</main>

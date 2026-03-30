@@ -1,0 +1,124 @@
+<div class="flex h-full w-full flex-col gap-8">
+    <!-- Other Commands -->
+    <section class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between md:gap-20">
+        <span class="text-lg font-bold">Employee Information</span>
+
+        <div class="flex items-center gap-2.5">
+            <ng-container *ngIf="!isEdit">
+                <button
+                    class="flex-grow cursor-pointer rounded-md border border-[#2E7D32] bg-[#2E7D32] px-9 py-3 text-xs leading-none font-medium text-white transition-all duration-300 ease-in-out hover:bg-[#12512a] md:flex-shrink md:text-sm"
+                    (click)="setEdit(true)"
+                >
+                    Update
+                </button>
+            </ng-container>
+
+            <ng-container *ngIf="isEdit">
+                <button
+                    class="flex-grow cursor-pointer rounded-md border border-[#BE3232] px-9 py-3 text-xs leading-none font-medium text-[#BE3232] transition-all duration-300 ease-in-out hover:bg-[#BE3232] hover:text-white md:flex-shrink md:text-sm"
+                    (click)="setEdit(false)"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    class="flex-grow cursor-pointer rounded-md border border-[#2E7D32] bg-[#2E7D32] px-9 py-3 text-xs leading-none font-medium text-white transition-all duration-300 ease-in-out hover:bg-[#12512a] md:flex-shrink md:text-sm"
+                    (click)="setEdit(true)"
+                >
+                    Save
+                </button>
+            </ng-container>
+        </div>
+    </section>
+
+    <app-loading *ngIf="isLoading" class="flex flex-grow items-center justify-center"></app-loading>
+
+    <form *ngIf="!isLoading" class="grid grid-cols-12 gap-x-3 gap-y-4" [formGroup]="profileForm">
+        <div
+            *ngFor="let field of fields; let i = index"
+            class="flex flex-col gap-0.5"
+            [ngClass]="{
+                'mt-2': field.type === 'title' && i !== 0,
+                '-mt-3': field.type === 'caption',
+                'gap-0.5': field.type !== 'title',
+            }"
+            [class]="field.class"
+        >
+            <ng-container *ngIf="field.type === 'title'">
+                <span class="text-base font-bold md:text-lg">{{ field.label }}</span>
+            </ng-container>
+
+            <ng-container *ngIf="field.type === 'caption'">
+                <span class="text-xs italic">{{ field.label }}</span>
+            </ng-container>
+
+            <ng-container *ngIf="field.type !== 'title' && field.type !== 'caption'">
+                <div
+                    class="border-b border-b-black p-1"
+                    [ngClass]="{
+                        'bg-gray-100': isEdit,
+                        'bg-gray-50': !isEdit,
+                    }"
+                >
+                    <label class="text-sm font-medium text-gray-700" [for]="field.key">
+                        {{ field.label }}
+                        <span class="text-red-500">{{
+                            isEdit && field.required && field.key !== "employeeNumber" ? "*" : ""
+                        }}</span>
+                    </label>
+
+                    <!-- Field Types -->
+                    <input
+                        *ngIf="field.type !== 'select' && field.type !== 'textarea'"
+                        [type]="field.type"
+                        [id]="field.key"
+                        [name]="field.key"
+                        [placeholder]="field.placeholder"
+                        class="block w-full px-1 pb-0.5 transition-all duration-300 ease-in-out outline-none focus:border-b-[#2E7D32] sm:text-sm"
+                        [required]="isEdit && field.required && field.key !== 'employeeNumber'"
+                        [formControlName]="field.key"
+                        [attr.minlength]="field.type === 'text' && field.min != null ? field.min : null"
+                        [attr.maxlength]="field.type === 'text' && field.max != null ? field.max : null"
+                        (input)="onInput($event, field)"
+                    />
+                </div>
+            </ng-container>
+
+            <span
+                *ngIf="
+                    profileForm.get(field.key)?.touched &&
+                    profileForm.get(field.key)?.invalid &&
+                    profileForm.get(field.key)?.errors?.['required']
+                "
+                class="text-xs text-red-400"
+            >
+                <ng-container *ngIf="getFirstError(field.key) === 'required'">
+                    <span class="font-semibold">{{ field.label }}</span> is required.
+                </ng-container>
+
+                <ng-container *ngIf="getFirstError(field.key) === 'email'">
+                    <span class="font-semibold">{{ field.label }}</span> is not valid.
+                </ng-container>
+
+                <ng-container *ngIf="getFirstError(field.key) === 'minlength' && field.key === 'contactNumber'">
+                    <span class="font-semibold">{{ field.label }}</span> must be exactly
+                    <span class="font-semibold">{{ field.min }}</span> characters
+                </ng-container>
+
+                <ng-container *ngIf="getFirstError(field.key) === 'minlength' && field.key !== 'contactNumber'">
+                    <span class="font-semibold">{{ field.label }}</span> must be at least
+                    <span class="font-semibold">{{ field.min }}</span> characters
+                </ng-container>
+
+                <ng-container *ngIf="getFirstError(field.key) === 'maxlength'">
+                    <span class="font-semibold">{{ field.label }}</span> must be at most
+                    <span class="font-semibold">{{ field.max }}</span> characters
+                </ng-container>
+
+                <ng-container *ngIf="getFirstError(field.key) === 'invalidContactNo'">
+                    <span class="font-semibold">{{ field.label }}</span> must be at start with 09
+                </ng-container>
+            </span>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,10 @@
+:host ::ng-deep .mat-mdc-paginator-container {
+  padding: 0;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+}
+
+:host ::ng-deep .mat-mdc-paginator-range-label {
+    margin: 0;
+}

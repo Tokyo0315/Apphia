@@ -1,0 +1,394 @@
+<div class="flex h-full w-full flex-col gap-8">
+    <!-- Other Commands -->
+    <section
+        *ngIf="page['label'] !== 'System Security'"
+        class="flex flex-col gap-2.5 md:flex-row md:justify-between md:gap-20"
+        [ngClass]="{
+            'md:justify-end': isLoading && !filterQuery,
+        }"
+    >
+        <div
+            *ngIf="!isLoading || filterQuery"
+            class="flex w-full items-center rounded-md border border-gray-400 px-3 py-2 transition-all duration-300 ease-in-out focus-within:border-[#166534] md:w-[25rem]"
+        >
+            <label for="search">
+                <svg-icon
+                    src="assets/icon_search.svg"
+                    [class]="'size-4 fill-gray-500 sm:size-5 md:top-1.5 md:right-1.5'"
+                    [applyClass]="true"
+                />
+            </label>
+            <input
+                id="search"
+                name="search"
+                type="text"
+                [placeholder]="page['label'] === 'Workflow Process' ? 'Search' : 'Search by ' + filters"
+                class="ml-2 h-full w-full text-xs leading-none focus:border-[#166534] focus:outline-none md:text-sm"
+                (input)="setSearch($event)"
+                [value]="filterQuery"
+                minlength="3"
+                maxlength="50"
+            />
+        </div>
+
+        <div class="flex items-center gap-2.5">
+            <ng-container *ngIf="!isRestore">
+                <button
+                    *ngIf="!isLoading && rpc?.controls?.create && !page['hideCreate']"
+                    class="flex-grow cursor-pointer rounded-md border border-[#166534] bg-[#166534] px-9 py-3 text-xs leading-none font-medium text-white transition-all duration-300 ease-in-out hover:bg-[#12512a] md:flex-shrink md:text-sm"
+                    (click)="setModal(page, 'assets/icon_create.svg', 'Create', {}, {})"
+                >
+                    Create
+                </button>
+
+                <button
+                    *ngIf="rpc?.controls?.restore"
+                    class="flex-grow cursor-pointer rounded-md border-1 border-[#FFCD29] px-9 py-3 text-xs leading-none font-medium text-[#FFCD29] transition-all duration-300 ease-in-out hover:bg-[#FFCD29] hover:text-white md:flex-shrink md:text-sm"
+                    (click)="setRestoreTable()"
+                >
+                    Restore
+                </button>
+            </ng-container>
+
+            <ng-container *ngIf="isRestore">
+                <button
+                    class="flex-grow cursor-pointer rounded-md border-1 border-[#283396] px-9 py-3 text-xs leading-none font-medium text-[#283396] transition-all duration-300 ease-in-out hover:bg-[#283396] hover:text-white md:flex-shrink md:text-sm"
+                    (click)="setRestoreTable()"
+                >
+                    Back to Active Table
+                </button>
+            </ng-container>
+        </div>
+    </section>
+
+    <!-- Loading Spinner -->
+    <app-loading *ngIf="isLoading" class="flex flex-grow items-center justify-center"></app-loading>
+
+    <!-- Paginated Table -->
+    <section *ngIf="!isLoading" class="flex flex-col gap-7 pb-3 lg:pb-8">
+        <!-- Table -->
+        <div class="inline-block w-full overflow-x-auto rounded-md border border-gray-400 align-middle shadow-md">
+            <table class="w-full max-w-full">
+                <!-- Head -->
+                <thead>
+                    <tr class="bg-[#166534] text-xs leading-none tracking-wide text-white md:text-sm">
+                        <th *ngFor="let header of headers" class="px-8 py-3.5 font-bold">
+                            <div
+                                class="relative flex max-w-full items-center gap-1"
+                                [class.cursor-pointer]="header !== 'Actions' && header !== ''"
+                                [class.cursor-default]="header === 'Actions' || header === ''"
+                                (click)="header !== 'Actions' && header !== '' && toggleSort(header)"
+                            >
+                                {{ header }}
+                                <!-- Dropdown Indicator -->
+                                <span
+                                    *ngIf="getMatchingSortItem(header) as item"
+                                    class="absolute -right-4 transition-all duration-300"
+                                    [ngClass]="{
+                                        'rotate-180': item.column === header && item.direction === 'DESC',
+                                    }"
+                                >
+                                    <svg-icon
+                                        src="assets/icon_arrow.svg"
+                                        [class]="'size-3 fill-white sm:size-3.5'"
+                                        [applyClass]="true"
+                                    />
+                                </span>
+                            </div>
+                        </th>
+                    </tr>
+                </thead>
+
+                <!-- Body -->
+                <tbody>
+                    <tr class="h-100" *ngIf="contents.length === 0">
+                        <td [attr.colspan]="headers.length" class="text-center">No Records Found!</td>
+                    </tr>
+                    <tr
+                        *ngFor="let content of contents; let i = index"
+                        class="text-xs leading-4 md:text-sm"
+                        [ngClass]="{ 'border-b border-gray-400': i !== contents.length - 1 }"
+                    >
+                        <!-- Contents -->
+                        <ng-container *ngFor="let header of dataHeaders">
+                            <ng-container *ngIf="!getCellValue(content, header)?.toString()?.includes('.pdf'); else fileTemplate">
+                                <!-- Approval Status -->
+                                <ng-container *ngIf="header === 'Approval Status'; else defaultCell">
+                                    <td class="whitespace-nowrap px-8 py-1">
+                                        <p class="min-w-20 text-xs font-medium">
+                                            {{ getCellValue(content, header) }}
+                                        </p>
+                                    </td>
+                                </ng-container>
+                                <!-- Default cell rendering for other columns -->
+                                <ng-template #defaultCell>
+                                    <td class="whitespace-no-wrap px-8 py-1">
+                                        <p class="line-clamp-1 min-w-20 text-xs font-medium">
+                                            {{ getCellValue(content, header) }}
+                                        </p>
+                                    </td>
+                                </ng-template>
+                            </ng-container>
+                            <ng-template #fileTemplate>
+                                <td class="whitespace-no-wrap px-8 py-1">
+                                    <button
+                                        type="button"
+                                        title="Open Document"
+                                        (click)="downloadFile(content['id'])"
+                                        class="cursor-pointer rounded-full bg-[#FF0000] p-1.5 transition-all duration-300 ease-in-out hover:bg-[#CC0000]"
+                                    >
+                                        <svg-icon
+                                            src="/assets/icon_pdf.svg"
+                                            [class]="'size-4 fill-white sm:size-5'"
+                                            [applyClass]="true"
+                                        />
+                                    </button>
+                                </td>
+                            </ng-template>
+                        </ng-container>
+
+                        <!-- Commands -->
+                        <ng-container *ngIf="hasCrudColumnSeparate">
+                            <!-- Actions column: Grapejs, Route, Publish, Recall, Remind (5 buttons horizontal) -->
+                            <td class="min-w-[12rem] whitespace-nowrap px-6 py-1.5">
+                                <div class="flex flex-nowrap items-center gap-1">
+                                    <!-- Grapejs -->
+                                    <button
+                                        *ngIf="rpc?.controls?.update && page['label'] === 'Section Formatting' && showGrapejs(content)"
+                                        title="Update Page"
+                                        class="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full p-1.5 transition-all duration-300 ease-in-out bg-[#D781A5] hover:bg-[#AC6784] sm:size-9"
+                                        [routerLink]="['/grapesjs/', content['id']]"
+                                    >
+                                        <svg-icon
+                                            src="assets/icon_grapesjs.svg"
+                                            [class]="'size-4 fill-white sm:size-5'"
+                                            [applyClass]="true"
+                                        />
+                                    </button>
+                                    <!-- Route -->
+                                    <button
+                                        *ngIf="showRoute(content)"
+                                        title="Route"
+                                        class="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full p-1.5 transition-all duration-300 ease-in-out bg-[#2ECC71] hover:bg-[#27ae60] sm:size-9"
+                                        (click)="openRouteModalWith(content)"
+                                    >
+                                        <img
+                                            src="https://img.icons8.com/?size=100&id=1nKsMPmRdqlv&format=png&color=FFFFFF"
+                                            alt="Route"
+                                            class="size-4 sm:size-5 object-contain"
+                                        />
+                                    </button>
+                                    <!-- Publish -->
+                                    <button
+                                        *ngIf="showPost(content)"
+                                        title="Post"
+                                        class="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full p-1.5 transition-all duration-300 ease-in-out bg-[#6C5CE7] hover:bg-[#5b4cdb] sm:size-9"
+                                        (click)="callPublish(content)"
+                                    >
+                                        <img
+                                            src="https://img.icons8.com/?size=100&id=NjujHWc6iSDE&format=png&color=FFFFFF"
+                                            alt="Publish"
+                                            class="size-4 sm:size-5 object-contain"
+                                        />
+                                    </button>
+                                    <!-- Recall -->
+                                    <button
+                                        *ngIf="showRecall(content)"
+                                        title="Recall"
+                                        class="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full p-1.5 transition-all duration-300 ease-in-out bg-[#E67E22] hover:bg-[#d35400] sm:size-9"
+                                        (click)="callRecall(content)"
+                                    >
+                                        <img
+                                            src="https://img.icons8.com/?size=100&id=NW43CciCALcq&format=png&color=FFFFFF"
+                                            alt="Recall"
+                                            class="size-4 sm:size-5 object-contain"
+                                        />
+                                    </button>
+                                    <!-- Remind -->
+                                    <button
+                                        *ngIf="showRemind(content)"
+                                        title="Remind"
+                                        class="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full p-1.5 transition-all duration-300 ease-in-out bg-[#95A5A6] hover:bg-[#7f8c8d] sm:size-9"
+                                        (click)="callRemind(content)"
+                                    >
+                                        <img
+                                            src="https://img.icons8.com/?size=100&id=otbqzhkAEBkL&format=png&color=FFFFFF"
+                                            alt="Remind"
+                                            class="size-4 sm:size-5 object-contain"
+                                        />
+                                    </button>
+                                </div>
+                            </td>
+                            <!-- 2nd action column -->
+                            <td class="max-w-44 px-6 py-1.5">
+                                <div class="flex gap-1">
+                                    <ng-container *ngFor="let command of commands">
+                                        <button
+                                            *ngIf="
+                                                !command.is_restore &&
+                                                command.label !== 'Update Page' &&
+                                                rpc?.controls[command.label.toLowerCase()] &&
+                                                showCrudCommand(command.label, content)
+                                            "
+                                            title="{{ command.label }}"
+                                            class="cursor-pointer rounded-full p-1.5 transition-all duration-300 ease-in-out"
+                                            [class]="command.color_class"
+                                            (click)="
+                                                setModal(page, command.icon, command.label, content, {
+                                                    main:
+                                                        'Are you sure you want to ' +
+                                                        (command.label === 'Delete' ? 'delete' : 'restore'),
+                                                    item: content[getFirstObjectKey(content) || ''],
+                                                    punctuation: '?',
+                                                })
+                                            "
+                                            [disabled]="
+                                                affectedPolicies.includes(page['key']) &&
+                                                affectedCommands.includes(command.label) &&
+                                                content.id === 1
+                                            "
+                                        >
+                                            <svg-icon
+                                                src="{{ command.icon }}"
+                                                [class]="'size-4 fill-white sm:size-5'"
+                                                [applyClass]="true"
+                                            />
+                                        </button>
+                                    </ng-container>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <!-- Commands -->
+                        <td *ngIf="!hasCrudColumnSeparate" class="max-w-44 px-6 py-1.5">
+                            <div class="flex gap-1">
+                                <ng-container *ngFor="let command of commands; let command_i = index">
+                                    <button
+                                        *ngIf="
+                                            isRestore === command.is_restore &&
+                                            command.label !== 'Update Page' &&
+                                            rpc?.controls[command.label.toLowerCase()] &&
+                                            showCrudCommand(command.label, content)
+                                        "
+                                        title="{{ command.label }}"
+                                        class="cursor-pointer rounded-full p-1.5 transition-all duration-300 ease-in-out"
+                                        [class]="command.color_class"
+                                        (click)="
+                                            setModal(page, command.icon, command.label, content, {
+                                                main:
+                                                    'Are you sure you want to ' +
+                                                    (command.label === 'Delete' ? 'delete' : 'restore'),
+                                                item: content[getFirstObjectKey(content) || ''],
+                                                punctuation: '?',
+                                            })
+                                        "
+                                        [disabled]="
+                                            affectedPolicies.includes(page['key']) &&
+                                            affectedCommands.includes(command.label) &&
+                                            content.id === 1
+                                        "
+                                    >
+                                        <svg-icon
+                                            src="{{ command.icon }}"
+                                            [class]="'size-4 fill-white sm:size-5'"
+                                            [applyClass]="true"
+                                        />
+                                    </button>
+                                    <ng-template #noCommands>
+                                        <span *ngIf="command_i === commands.length - 1" class="p-4"> </span>
+                                    </ng-template>
+                                </ng-container>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div
+            *ngIf="page['label'] !== 'System Security' && pageSize !== 0"
+            class="flex items-center justify-end gap-2.5"
+        >
+            <!-- # of Items per Page -->
+            <div #dropdownContainer class="relative">
+                <button
+                    class="w-full cursor-pointer rounded-md border border-gray-400 p-3 text-xs leading-none font-medium text-gray-700 transition-all duration-300 ease-in-out hover:border-[#166534] focus:border-[#166534] focus:outline-none md:text-sm"
+                    (click)="toggleDropdown(dropdownContainer)"
+                >
+                    <span class="font-bold text-black">{{ pageSize }}</span> per page
+                </button>
+                <div
+                    class="absolute right-0 z-20 w-max rounded-md border border-gray-400 py-0.5"
+                    [ngClass]="{
+                        'bottom-full mb-1': dropdownAbove,
+                        'top-full mt-1': !dropdownAbove,
+                        block: isOpen,
+                        hidden: !isOpen,
+                    }"
+                >
+                    <button
+                        *ngFor="let itemPerPage of itemsPerPage"
+                        class="flex w-full cursor-pointer flex-col px-3 py-1 text-xs leading-none transition-all duration-300 ease-in-out hover:bg-gray-100 md:text-sm"
+                        (click)="setItemsPerPage(itemPerPage)"
+                    >
+                        {{ itemPerPage }}
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pagination Controls -->
+            <div class="flex rounded-md border border-gray-400">
+                <div class="p-3">
+                    <p class="text-xs leading-none font-medium text-gray-700 md:text-sm">
+                        <span class="font-bold text-black"
+                            >{{ (pageNumber - 1) * pageSize + 1 }} -
+                            {{ pageNumber * pageSize > totalItems ? totalItems : pageNumber * pageSize }}</span
+                        >
+                        out of
+                        {{ totalItems }}
+                    </p>
+                </div>
+                <div class="flex items-center border-l border-gray-400 px-0.5">
+                    <button
+                        *ngFor="let control of paginationControls; let i = index"
+                        class="cursor-pointer p-2 transition-all duration-300 ease-in-out hover:bg-gray-100"
+                        (click)="setPage(i == 0 ? 'previous' : 'next')"
+                    >
+                        <svg-icon src="{{ control }}" [class]="'size-4 fill-black sm:size-4.5'" [applyClass]="true" />
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modals -->
+    <app-crud-modal
+        *ngIf="openCRUDModal"
+        [page]="page"
+        [icon]="icon"
+        [action]="action"
+        [content]="content"
+        [message]="message"
+        (closeCRUDModal)="closeCRUDModal($event)"
+    >
+    </app-crud-modal>
+
+    <app-modal
+        *ngIf="openModal"
+        [page]="page"
+        [icon]="icon"
+        [action]="action"
+        [message]="message"
+        (closeModal)="closeModal()"
+    >
+    </app-modal>
+
+    <app-route-to-workflow-modal
+        *ngIf="openRouteModal"
+        [content]="routeModalContent"
+        [page]="page"
+        (closeRouteModal)="onCloseRouteModal($event)"
+    >
+    </app-route-to-workflow-modal>
+</div>

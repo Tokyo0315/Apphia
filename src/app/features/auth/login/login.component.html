@@ -1,0 +1,92 @@
+<main id="Login" class="flex h-screen items-center justify-center bg-gray-100">
+    <div class="min-w-[25rem] rounded-xl bg-white px-6 py-9 shadow-xl">
+        <!-- HEADER -->
+        <section class="mb-9 flex flex-col items-center justify-center">
+            <div class="flex h-[120px] w-[120px] items-center justify-center rounded-full bg-[#2E7D32]">
+                <span class="text-4xl font-bold text-white">AFC</span>
+            </div>
+            <div class="mt-4 flex flex-col items-center justify-center text-sm">
+                <p class="text-lg font-bold text-[#2E7D32]">Apphia Foods Corporation</p>
+                <p class="text-xs text-gray-500">Rooted in Goodness. Grown with Care.</p>
+            </div>
+        </section>
+
+        <!-- CONTENT -->
+        <form (ngSubmit)="login()" #myForm="ngForm" class="mb-2">
+            <!-- FIELDS -->
+            <section class="mb-6 flex flex-col gap-2.5">
+                <div>
+                    <label for="email" class="mb-2 block text-xs text-gray-900">Username</label>
+                    <input
+                        [(ngModel)]="email"
+                        type="email"
+                        name="email"
+                        id="email"
+                        class="block w-full rounded-lg bg-[#F7F7F7] px-3 py-1.5 text-base text-gray-900 placeholder:text-gray-400 focus:outline-2 focus:outline-offset-2 focus:outline-[#2E7D32] sm:text-sm/6"
+                        placeholder="e.g. johndoe@email.com"
+                    />
+                </div>
+                <div>
+    <label for="password" class="mb-2 block text-xs text-gray-900">Password</label>
+                <div class="relative">
+                    <input
+                        [(ngModel)]="password"
+                        [type]="showPassword ? 'text' : 'password'"
+                        name="password"
+                        id="password"
+                        class="block w-full rounded-lg bg-[#F7F7F7] px-3 py-1.5 pr-10 text-base text-gray-900 placeholder:text-gray-400 focus:outline-2 focus:outline-offset-2 focus:outline-[#2E7D32] sm:text-sm/6"
+                        placeholder="Enter your password"
+                    />
+                    <span
+                        (click)="toggleShowPassword()"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-gray-400 hover:text-gray-600"
+                    >
+                        <svg *ngIf="!showPassword" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                        <svg *ngIf="showPassword" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 4.411m0 0L21 21" />
+                        </svg>
+                    </span>
+                </div>
+            </div>
+            </section>
+
+            <section class="mb-4 flex flex-col items-center justify-center">
+                <div id="recaptcha" class="g-recaptcha"></div>
+                <div *ngIf="captchaError" class="mt-2 text-sm text-red-600">
+                    Please verify the reCAPTCHA before continuing.
+                </div>
+            </section>
+
+            <!-- BUTTONS -->
+            <section class="flex flex-col items-center justify-center">
+                <button
+                    type="submit"
+                    [disabled]="loading"
+                    class="w-full cursor-pointer justify-center self-center rounded-md bg-[#2E7D32] p-2 text-lg text-white duration-300 hover:bg-[#1B5E20]"
+                >
+                    <ng-container *ngIf="!loading">Login</ng-container>
+                    <ng-container *ngIf="loading" class="spinner"
+                        ><mat-spinner *ngIf="loading" diameter="30" strokeWidth="4" color="accent"></mat-spinner
+                    ></ng-container>
+                </button>
+            </section>
+        </form>
+
+        <!-- FORGOT PASSWORD -->
+        <button
+            (click)="goToForgotPassword()"
+            class="mb-4 cursor-pointer p-1 text-xs text-black duration-300 hover:text-[#333333]"
+        >
+            Forgot Password?
+        </button>
+
+        <!-- FOOTER -->
+        <section class="flex flex-col items-center justify-center text-xs text-gray-500">
+            <p>Powered by:</p>
+            <p>Apphia Foods Corporation</p>
+        </section>
+    </div>
+</main>

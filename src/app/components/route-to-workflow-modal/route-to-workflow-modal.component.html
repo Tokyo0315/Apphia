@@ -1,0 +1,115 @@
+<div class="relative z-50" (click)="$event.stopPropagation()">
+    <!-- Backdrop -->
+    <div class="fixed inset-0 bg-gray-500/75 transition-opacity" (click)="close()"></div>
+
+    <div class="fixed inset-0 z-50 overflow-y-auto p-3">
+        <div class="flex min-h-full items-center justify-center text-center">
+            <div
+                class="relative w-full max-w-lg transform overflow-hidden rounded-lg bg-white text-left shadow-xl transition-all"
+            >
+                <!-- Header -->
+                <section class="flex items-center justify-between gap-5 bg-[#16653433] px-4.5 py-2.5">
+                    <div class="flex items-center gap-1.5">
+                        <img
+                            src="https://img.icons8.com/?size=100&id=1nKsMPmRdqlv&format=png&color=000000"
+                            alt="Route"
+                            class="size-3.5 object-contain sm:size-4"
+                        />
+                        <span class="text-base font-medium md:text-lg">Route for Approval</span>
+                    </div>
+                    <button type="button" class="cursor-pointer rounded p-1 focus:outline-none" (click)="close()">
+                        <svg-icon
+                            src="assets/icon_close.svg"
+                            [class]="'size-3.5 fill-[#333333] hover:fill-black sm:size-4'"
+                            [applyClass]="true"
+                        />
+                    </button>
+                </section>
+
+                <!-- Body -->
+                <section class="flex flex-col gap-6 bg-white p-6">
+                    <!-- Workflows dropdown -->
+                    <div class="flex flex-col gap-1">
+                        <label for="route-workflow-select" class="text-sm font-medium text-gray-700">
+                            Workflows <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <select
+                                id="route-workflow-select"
+                                [value]="selectedWorkflowId ?? ''"
+                                (change)="onWorkflowChange($any($event.target).value ? +$any($event.target).value : null)"
+                                class="peer block w-full appearance-none rounded-md border-2 border-gray-300 bg-white p-2 pr-10 text-sm transition-all duration-300 ease-in-out outline-none focus:border-[#166534]"
+                            >
+                                <option value="">Select workflow</option>
+                                <option *ngFor="let w of workflows" [value]="w.id">{{ w.workflowName || w.name || ('Workflow ' + w.id) }}</option>
+                            </select>
+                            <div
+                                class="pointer-events-none absolute inset-y-0 right-2 flex items-center text-gray-600"
+                            >
+                                <svg-icon
+                                    src="assets/icon_dropdown.svg"
+                                    [class]="'size-3.5 fill-black sm:size-4'"
+                                    [applyClass]="true"
+                                />
+                            </div>
+                        </div>
+                        <p *ngIf="loadingWorkflows" class="text-xs text-gray-500">Loading workflows...</p>
+                    </div>
+
+                    <!-- Approver details -->
+                    <div *ngIf="selectedWorkflowId != null" class="flex flex-col gap-3">
+                        <span class="text-sm font-medium text-gray-700">Approver details</span>
+                        <p *ngIf="loadingApprovers" class="text-xs text-gray-500">Loading approvers...</p>
+                        <div *ngIf="!loadingApprovers && getApprovers().length === 0" class="rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-500">
+                            No approvers assigned to this workflow.
+                        </div>
+                        <div
+                            *ngIf="!loadingApprovers && getApprovers().length > 0"
+                            class="overflow-hidden rounded-md border border-gray-300"
+                        >
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-gray-100 text-xs font-medium uppercase text-gray-600">
+                                    <tr>
+                                        <th class="px-3 py-2">Approver Name</th>
+                                        <th class="px-3 py-2">Email Address</th>
+                                        <th class="px-3 py-2">Approval Order</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr
+                                        *ngFor="let approver of getApprovers(); let i = index"
+                                        class="border-t border-gray-200"
+                                        [ngClass]="{ 'bg-white': i % 2 === 0, 'bg-gray-50': i % 2 !== 0 }"
+                                    >
+                                        <td class="px-3 py-2 text-gray-800">{{ approver.approverName ?? '—' }}</td>
+                                        <td class="px-3 py-2 text-gray-800">{{ approver.emailAddress ?? '—' }}</td>
+                                        <td class="px-3 py-2 text-gray-800">{{ approver.approvalOrder ?? '—' }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Footer -->
+                <section class="flex flex-row justify-end gap-3 border-t border-gray-200 bg-white px-4.5 py-3">
+                    <button
+                        type="button"
+                        class="cursor-pointer rounded-md border border-[#283396] px-9 py-3 text-xs font-medium text-[#283396] transition-all duration-300 ease-in-out hover:bg-[#283396] hover:text-white md:text-sm"
+                        (click)="close()"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        type="button"
+                        class="cursor-pointer rounded-md bg-[#166534] px-9 py-3 text-xs font-medium text-white transition-all duration-300 ease-in-out hover:bg-[#12512a] disabled:cursor-default disabled:bg-[#45845d] md:text-sm"
+                        [disabled]="selectedWorkflowId == null"
+                        (click)="send()"
+                    >
+                        Send
+                    </button>
+                </section>
+            </div>
+        </div>
+    </div>
+</div>

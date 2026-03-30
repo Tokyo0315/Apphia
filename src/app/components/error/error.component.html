@@ -1,0 +1,18 @@
+<main class="fixed inset-0 z-[9999] flex h-screen w-screen flex-col items-center justify-center gap-4 bg-white">
+    <div class="flex h-auto w-auto items-center justify-center">
+        <img src="/assets/hero_error.svg" alt="Error Image" class="max-h-full max-w-full" />
+    </div>
+    <div class="mt-4 flex flex-col items-center gap-8">
+        <p class="text-3xl font-semibold text-[#166534]">404 Not Found</p>
+        <p class="text-center text-3xl font-bold sm:text-5xl">Whoops! That page doesn&apos;t exist.</p>
+
+        <div class="flex gap-4 text-[#166534]">
+            <button
+                (click)="goBack()"
+                class="flex-grow cursor-pointer rounded-md border border-[#166534] bg-[#166534] px-9 py-3 text-xs leading-none font-medium text-white transition-all duration-300 ease-in-out hover:bg-[#12512a] md:flex-shrink md:text-sm"
+            >
+                Go Back
+            </button>
+        </div>
+    </div>
+</main>

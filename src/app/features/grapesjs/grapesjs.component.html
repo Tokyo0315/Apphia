@@ -1,0 +1,41 @@
+<!-- Loading Spinner -->
+<div *ngIf="state.isLoading" class="flex h-full flex-col items-center justify-center">
+    <app-loading class="flex flex-grow items-center justify-center"></app-loading>
+</div>
+
+<!-- GrapesJS -->
+<div
+    class="m-0 hidden h-screen w-screen lg:block"
+    [ngClass]="{
+        'lg:block': !state.isLoading,
+        'lg:hidden': state.isLoading,
+    }"
+>
+    <div id="gjs"></div>
+</div>
+
+<div class="flex h-full flex-col items-center justify-center space-y-8 lg:hidden">
+    <svg-icon src="{{ 'assets/illustration_warning.svg' }}" [class]="'size-100'" [applyClass]="true" />
+    <p class="text-center text-2xl font-light">This only works on bigger screen!</p>
+</div>
+
+<!-- Modals -->
+<app-crud-modal
+    *ngIf="openCRUDModal"
+    [page]="page"
+    [icon]="icon"
+    [action]="action"
+    [content]="content"
+    [message]="message"
+    (closeCRUDModal)="closeCRUDModal($event)"
+>
+</app-crud-modal>
+<app-modal
+    *ngIf="openModal"
+    [page]="page"
+    [icon]="icon"
+    [action]="action"
+    [message]="message"
+    (closeModal)="closeModal()"
+>
+</app-modal>

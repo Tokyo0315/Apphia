@@ -1,0 +1,50 @@
+/* ======================================== FONTS ======================================== */
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
+
+/* ======================================== 3RD PARTY ======================================== */
+@import "tailwindcss";
+
+/* ======================================== RESET CSS ======================================== */
+* {
+    box-sizing: border-box !important;
+}
+body {
+    font-family: "Inter", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 400;
+    font-style: normal;
+}
+p {
+    margin: 0;
+}
+
+/* ~~~~~~~~~~~~~~~ SCROLLBAR ~~~~~~~~~~~~~~~ */
+::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 0.25rem rgba(0, 0, 0, 0.1) !important;
+    background-color: #f5f5f5 !important;
+    border-radius: 1rem !important;
+}
+
+::-webkit-scrollbar {
+    scrollbar-gutter: stable !important;
+
+    width: 0.5rem !important;
+    height: 0.5rem !important;
+    background-color: #f5f5f5 !important;
+}
+
+::-webkit-scrollbar-thumb {
+    border-radius: 1rem !important;
+    -webkit-box-shadow: inset 0 0 0.25rem rgba(0, 0, 0, 0.1) !important;
+    background-color: #c6c6c6 !important;
+}
+
+html,
+body {
+    height: 100%;
+}
+body {
+    margin: 0;
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+}

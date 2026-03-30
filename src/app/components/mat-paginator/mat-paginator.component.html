@@ -1,0 +1,9 @@
+<div>
+  <mat-paginator
+      [length]="length"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="pageSizeOptions"
+      showFirstLastButtons
+      (page)="pageChange.emit($event)"
+  ></mat-paginator>
+</div>

@@ -1,0 +1,77 @@
+<div class="flex h-full w-full flex-col gap-8">
+    <section class="flex flex-col gap-4">
+        <div class="flex flex-row items-center gap-2.5">
+            <span class="min-w-max text-lg">Public Facing</span>
+
+            <label
+                for="publicFacingDate"
+                class="flex flex-row items-center gap-0.5 rounded-md border-2 border-gray-300 px-2 py-0.5 text-xs sm:text-sm"
+                ><input
+                    type="date"
+                    id="publicFacingDate"
+                    name="publicFacingDate"
+                    class="block w-4.5 outline-none sm:text-sm"
+                    (input)="onDateChange($event, 'publicFacingDate')"
+                />{{ dashboardDate["publicFacingDate"] }}
+            </label>
+        </div>
+
+        <div class="rounded-lg bg-gray-50 p-4 shadow-sm">
+            <span class="mb-1 w-full text-sm">Page Visits</span>
+            <div class="h-140 max-h-140 w-full">
+                <ng-container *ngIf="Pages.length !== 0; else empty_chart">
+                    <ngx-charts-tree-map [results]="Pages" scheme="vivid"> </ngx-charts-tree-map>
+                </ng-container>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6 pb-3 lg:grid-cols-2 lg:pb-8">
+            <div class="rounded-lg bg-gray-50 p-4 shadow-sm">
+                <span class="mb-1 w-full text-sm">Devices Used</span>
+                <div class="h-120 max-h-120 w-full">
+                    <ng-container *ngIf="Devices.length !== 0; else empty_chart">
+                        <ngx-charts-pie-chart
+                            [results]="Devices"
+                            scheme="cool"
+                            [labels]="true"
+                            [trimLabels]="false"
+                            [legend]="true"
+                            [labelFormatting]="deviceLabelFormatting"
+                        ></ngx-charts-pie-chart>
+                    </ng-container>
+                </div>
+            </div>
+
+            <div class="rounded-lg bg-gray-50 p-4 shadow-sm">
+                <span class="mb-1 w-full text-sm">Visitor Countries</span>
+                <div class="h-120 max-h-120 w-full">
+                    <ng-container *ngIf="Countries.length !== 0; else empty_chart">
+                        <ngx-charts-pie-chart
+                            [results]="Countries"
+                            scheme="natural"
+                            [labels]="true"
+                            [trimLabels]="false"
+                            [legend]="true"
+                            [labelFormatting]="countryLabelFormatting"
+                        >
+                            >
+                        </ngx-charts-pie-chart>
+                    </ng-container>
+                </div>
+            </div>
+
+            <div class="rounded-lg bg-gray-50 p-4 shadow-sm">
+                <span class="mb-1 w-full text-sm">Engagement Time</span>
+                <div class="h-120 max-h-120 w-full">
+                    <ng-container *ngIf="Engagements.length !== 0; else empty_chart">
+                        <ngx-charts-pie-grid [results]="Engagements" scheme="fire"> </ngx-charts-pie-grid>
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<ng-template #empty_chart>
+    <span class="flex h-full flex-col items-center justify-center text-lg">No data available 😥</span>
+</ng-template>

@@ -1,0 +1,126 @@
+<div class="mb-4 flex flex-wrap gap-5">
+    <!-- Search -->
+    <mat-form-field appearance="fill" class="min-w-[12rem] flex-1">
+        <mat-label>Search</mat-label>
+        <input matInput placeholder="Filter" [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange($event)" />
+    </mat-form-field>
+
+    <!-- Start Date -->
+    <mat-form-field appearance="fill" class="min-w-[12rem] flex-1">
+        <mat-label>Start date</mat-label>
+
+        <input
+            matInput
+            name="startDate"
+            [(ngModel)]="startDate"
+            #startDateModel="ngModel"
+            [matDatepicker]="startPicker"
+            [max]="today"
+            required
+            (dateChange)="onDateChange('startDate', $event.value)"
+        />
+
+        <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+        <mat-datepicker #startPicker></mat-datepicker>
+
+        <mat-error *ngIf="startDateModel.invalid">
+            {{
+                startDateModel.hasError("matDatepickerParse")
+                    ? "Invalid date format."
+                    : startDateModel.hasError("required")
+                      ? "Start date is required."
+                      : ""
+            }}
+            {{ startDateModel.hasError("matDatepickerMax") ? "Date cannot be in the future." : "" }}
+        </mat-error>
+    </mat-form-field>
+
+    <!-- End Date -->
+    <mat-form-field appearance="fill" class="min-w-[12rem] flex-1">
+        <mat-label>End date</mat-label>
+
+        <input
+            matInput
+            name="endDate"
+            [(ngModel)]="endDate"
+            #endDateModel="ngModel"
+            [matDatepicker]="endPicker"
+            [min]="startDate"
+            [max]="today"
+            required
+            (dateChange)="onDateChange('endDate', $event.value)"
+        />
+
+        <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+        <mat-datepicker #endPicker></mat-datepicker>
+
+        <mat-error *ngIf="endDateModel.invalid || !isEndDateValid()">
+            {{
+                endDateModel.hasError("matDatepickerParse")
+                    ? "Invalid date format."
+                    : endDateModel.hasError("required")
+                      ? "End date is required."
+                      : ""
+            }}
+            {{ endDateModel.hasError("matDatepickerMax") ? "Date cannot be in the future." : "" }}
+            {{ !isEndDateValid() ? "End date cannot be before start date." : "" }}
+        </mat-error>
+    </mat-form-field>
+
+    <!-- Audit Type Dropdown -->
+    <mat-form-field appearance="fill" class="min-w-[12rem] flex-1">
+        <mat-label>Audit Type</mat-label>
+        <mat-select [(ngModel)]="selectedAuditType" (selectionChange)="loadData()">
+            <mat-option *ngFor="let audit of auditTypes" [value]="audit.value">
+                {{ audit.viewValue }}
+            </mat-option>
+        </mat-select>
+    </mat-form-field>
+</div>
+
+<div class="relative">
+    <!-- Table -->
+    <app-mat-table
+        [displayedColumns]="displayedColumns"
+        [columnLabels]="columnLabels"
+        [data]="filteredData"
+        headerClass="!bg-[#166534] !text-white px-4 py-2"
+    ></app-mat-table>
+
+    <!-- Loading Spinner Overlay -->
+    <div
+        class="absolute inset-0 z-10 flex items-center justify-center bg-white/70 transition-opacity duration-300"
+        [class.opacity-0]="!actionLoading"
+        [class.pointer-events-none]="!actionLoading"
+    >
+        <mat-spinner diameter="50"></mat-spinner>
+    </div>
+</div>
+
+<!-- No Records -->
+<div
+    *ngIf="!actionLoading && filteredData.length === 0"
+    class="flex h-100 items-center justify-center border-r border-b border-l py-10 text-lg text-gray-500"
+>
+    No Records Found!
+</div>
+
+<div class="my-5 flex justify-end">
+    <!-- CSV Export Button -->
+    <button
+        mat-raised-button
+        class="max-w-[12.5rem] cursor-pointer rounded-md border border-[#166534] bg-[#166534] px-9 py-3 text-xs leading-none font-medium text-white transition-all duration-300 ease-in-out hover:bg-[#12512a] md:flex-shrink md:text-sm"
+        (click)="exportToCsv()"
+    >
+        CSV Export
+    </button>
+</div>
+
+<app-mat-paginator
+    [class.flex]="true"
+    [class.flex-wrap]="true"
+    [class.w-full]="true"
+    [class.justify-center]="true"
+    [length]="totalItems"
+    (pageChange)="onPageChange($event)"
+></app-mat-paginator>

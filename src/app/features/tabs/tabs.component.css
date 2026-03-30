@@ -1,0 +1,42 @@
+#navigation {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 600;
+    font-style: normal;
+}
+
+.icon {
+    width: 20px;
+    height: 20px;
+}
+
+/* =============== DROPDOWN =============== */
+#dropdown:hover,
+#tab:hover {
+    transition-property: all;
+    transition-duration: 0.3s;
+    transition-timing-function: ease-in-out;
+
+    background-color: #00000033;
+    color: #2E7D32;
+}
+#dropdown:hover svg-icon,
+#tab:hover svg-icon {
+    transition-property: fill;
+    transition-duration: 0.3s;
+    transition-timing-function: ease-in-out;
+
+    fill: #2E7D32;
+}
+
+/* =============== CONTENT =============== */
+#content {
+    font-family: "Inter", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 400;
+    font-style: normal;
+}
+
+.child-item:last-child {
+    border-bottom: 1px solid #d1d5db;
+}

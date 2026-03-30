@@ -1,0 +1,21 @@
+.gjs-devices-c {
+    padding: 0 !important;
+}
+
+.is-mobile {
+    display: block;
+}
+.is-not-mobile {
+    display: none;
+}
+
+@media (min-width: 1024px) {
+    .is-mobile {
+        display: none;
+    }
+}
+@media (min-width: 1024px) {
+    .is-not-mobile {
+        display: block;
+    }
+}
