@@ -83,9 +83,11 @@ export const TabsGuard: CanActivateFn = (route, state) => {
                     idle.startWatching();
                     idle.onIdle().subscribe(() => {
                         idle.stop = true;
-                        dialog.open(IdleTimeoutModalComponent, {
-                            disableClose: true
-                        });
+                        if (!dialog.openDialogs.length) {
+                            dialog.open(IdleTimeoutModalComponent, {
+                                disableClose: true
+                            });
+                        }
                     });
                 }
 
