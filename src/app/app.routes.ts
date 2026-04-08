@@ -23,7 +23,6 @@ import { WorkFlowProcessComponent } from "./features/tabs/system-setup/work-flow
 // ========== MANAGE CONTENT ========== //
 import { ProductsComponent } from "./features/tabs/manage-content/products/products.component";
 import { ProductCategoriesComponent } from "./features/tabs/manage-content/product-categories/product-categories.component";
-import { GalleryAlbumsComponent } from "./features/tabs/manage-content/gallery-albums/gallery-albums.component";
 import { GalleryPhotosComponent } from "./features/tabs/manage-content/gallery-photos/gallery-photos.component";
 
 
@@ -66,10 +65,9 @@ export const routes: Routes = [
             { path: "transactions/contact", component: ContactComponent },
 
             // ========== MANAGE CONTENT ========== //
-            { path: "manage-content/products", component: ProductsComponent },
-            { path: "manage-content/product-categories", component: ProductCategoriesComponent },
-            { path: "manage-content/gallery-albums", component: GalleryAlbumsComponent },
-            { path: "manage-content/gallery-photos", component: GalleryPhotosComponent },
+            { path: "manage-content/product", component: ProductsComponent },
+            { path: "manage-content/product-category", component: ProductCategoriesComponent },
+            { path: "manage-content/gallery", component: GalleryPhotosComponent },
 
             // ========== REPORTS ========== //
             { path: "reports/audit-trail", component: AuditTrailComponent },

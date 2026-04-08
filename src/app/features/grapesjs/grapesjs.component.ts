@@ -28,6 +28,7 @@ import StyleFilter from "grapesjs-style-filter";
 import PresetWebpage from "grapesjs-preset-webpage";
 import ModalButton from "./plugins/modal-button";
 import Sliders from "./plugins/slider";
+import ProductCarousel from "./plugins/product-carousel";
 import BlocksBasic from "grapesjs-blocks-basic";
 import Forms from "grapesjs-plugin-forms";
 
@@ -88,7 +89,7 @@ export class GrapesJSComponent {
                 const blob = await (await fetch(dataUrl)).blob();
 
                 const formData = new FormData();
-                formData.append("files", blob, newFileName);
+                formData.append("file", blob, newFileName);
 
                 // Upload to your API
                 const response = await fetch(`${Environment.apiUrl}Upload/Create`, {
@@ -106,10 +107,12 @@ export class GrapesJSComponent {
                 }
 
                 const result = await response.json();
+                const baseUrl = Environment.apiUrl.replace('/api/', '');
+                const src = `${baseUrl}${result.content}`;
 
                 // Add uploaded image to Asset Manager or update target
-                this.editor.AssetManager.add(result);
-                imageModel.set("src", `${result[0].src}?v=${Date.now()}`);
+                this.editor.AssetManager.add({ src });
+                imageModel.set("src", `${src}?v=${Date.now()}`);
 
                 this.editor.Commands.stop("tui-image-editor");
                 this.editor.Modal.close();
@@ -133,12 +136,19 @@ export class GrapesJSComponent {
                     StyleFilter,
                     ModalButton,
                     Sliders,
+                    (e: any) => ProductCarousel(e, { apiUrl: Environment.apiUrl }),
                     BlocksBasic,
                     PresetWebpage,
                     Forms,
                 ],
                 canvas: {
-                    styles: ["https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"],
+                    styles: [
+                        "https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css",
+                        "https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap",
+                        "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap",
+                        "https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap",
+                        "https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap",
+                    ],
                     scripts: ["https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"],
                 },
                 storageManager: storageManager(pageId, userId, this.state),
@@ -151,7 +161,7 @@ export class GrapesJSComponent {
                         const formData = new FormData();
 
                         files.forEach((file: File) => {
-                            formData.append("files", file);
+                            formData.append("file", file);
                         });
 
                         const response = await fetch(url, {
@@ -169,7 +179,8 @@ export class GrapesJSComponent {
                         }
 
                         const result = await response.json();
-                        this.editor.AssetManager.add(result);
+                        const baseUrl = Environment.apiUrl.replace('/api/', '');
+                        this.editor.AssetManager.add({ src: `${baseUrl}${result.content}` });
                         alert("Image uploaded successfully!");
                     },
                 },
@@ -218,12 +229,19 @@ export class GrapesJSComponent {
                     ],
                 });
 
-                // Numbers //
-                sm.getSectors().forEach((sector: any) => {
-                    sector.getProperties().forEach((prop: any) => {
-                        if (prop.getType() === "number") prop.set({ max: 100 });
-                    });
-                });
+                // Google Fonts //
+                const fontProp = sm.getProperty("typography", "font-family") as any;
+                if (fontProp) {
+                    const existing = fontProp.get("options") || fontProp.getOptions?.() || [];
+                    const googleFonts = [
+                        { id: "Bebas Neue, sans-serif", label: "Bebas Neue" },
+                        { id: "Inter, sans-serif", label: "Inter" },
+                        { id: "Montserrat, sans-serif", label: "Montserrat" },
+                        { id: "Poppins, sans-serif", label: "Poppins" },
+                    ];
+                    fontProp.set("options", [...googleFonts, ...existing]);
+                }
+
             });
             this.editor.on("asset:remove", async (asset) => {
                 const filename = asset.get("src").split("/").pop();
@@ -457,7 +475,7 @@ export class GrapesJSComponent {
     // ~~~~~~~~~~~~~~~ ASYNC ~~~~~~~~~~~~~~~ //
     async pageExists(pageId: string | null) {
         try {
-            const res = await fetch(`${Environment.apiUrl}SectionFormatting/ReadIndividual/${pageId}`, {
+            const res = await fetch(`${Environment.apiUrl}SectionFormatting/ReadIndividual/${pageId}/true`, {
                 method: "GET",
                 credentials: "include",
                 headers: {
@@ -483,7 +501,9 @@ export class GrapesJSComponent {
                     Accept: "application/json",
                 },
             });
-            const assets = await res.json();
+            const result = await res.json();
+            const baseUrl = Environment.apiUrl.replace('/api/', '');
+            const assets = (result.content ?? []).map((src: string) => ({ src: `${baseUrl}${src}` }));
 
             this.editor.AssetManager.add(assets);
         } catch (err: any) {

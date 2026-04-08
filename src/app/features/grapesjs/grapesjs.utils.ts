@@ -12,14 +12,14 @@ export const storageManager = (
         remote: {
             credentials: "include",
             contentTypeJson: true,
-            urlLoad: `${Environment.apiUrl}SectionFormatting/Read/GrapesJS/${pageId}`,
+            urlLoad: `${Environment.apiUrl}SectionFormatting/ReadGrapesJS/${pageId}`,
             onLoad: (result: any) => {
                 var webPage = result.content.data !== null ? JSON.parse(result.content.data) : {};
 
                 state.isLoading = false;
                 return webPage;
             },
-            urlStore: `${Environment.apiUrl}SectionFormatting/Update/GrapesJS/${pageId}/${userId}`,
+            urlStore: `${Environment.apiUrl}SectionFormatting/UpdateGrapesJS/${pageId}/${userId}`,
             onStore: (data: any, editor: Editor) => {
                 // Get Body
                 const mainPage = editor.Pages.getMain();
@@ -36,7 +36,10 @@ export const storageManager = (
                 const filteredCss = childrenCss
                     ?.replace(/\*\s*\{[^}]*\}/g, "")
                     .replace(/html\s*\{[^}]*\}/g, "")
-                    .replace(/body\s*\{[^}]*\}/g, "");
+                    .replace(/body\s*\{[^}]*\}/g, "")
+                    .replace(/footer\s*\{[^}]*\}/g, "")
+                    .replace(/header\s*\{[^}]*\}/g, "")
+                    .replace(/nav\s*\{[^}]*\}/g, "");
 
                 return {
                     Html: childrenHtml,

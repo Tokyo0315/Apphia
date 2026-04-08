@@ -115,7 +115,16 @@
                                 <!-- Approval Status -->
                                 <ng-container *ngIf="header === 'Approval Status'; else defaultCell">
                                     <td class="whitespace-nowrap px-8 py-1">
-                                        <p class="min-w-20 text-xs font-medium">
+                                        <p
+                                            class="min-w-20 text-xs font-medium"
+                                            [class.cursor-pointer]="['For Review/Approval', 'Fully Approved', 'Posted', 'Disapproved'].includes(getCellValue(content, header))"
+                                            [class.underline]="['For Review/Approval', 'Fully Approved', 'Posted', 'Disapproved'].includes(getCellValue(content, header))"
+                                            [class.text-blue-600]="['For Review/Approval', 'Fully Approved', 'Posted', 'Disapproved'].includes(getCellValue(content, header))"
+                                            (click)="
+                                                ['For Review/Approval', 'Fully Approved', 'Posted', 'Disapproved'].includes(getCellValue(content, header)) &&
+                                                    openApprovalStatusWith(content)
+                                            "
+                                        >
                                             {{ getCellValue(content, header) }}
                                         </p>
                                     </td>
@@ -391,4 +400,12 @@
         (closeRouteModal)="onCloseRouteModal($event)"
     >
     </app-route-to-workflow-modal>
+
+    <app-approval-status-modal
+        *ngIf="openApprovalStatusModal"
+        [content]="approvalStatusContent"
+        [page]="page"
+        (closeApprovalStatusModal)="closeApprovalStatus()"
+    >
+    </app-approval-status-modal>
 </div>

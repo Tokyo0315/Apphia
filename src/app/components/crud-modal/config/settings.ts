@@ -94,8 +94,8 @@ export const ROLE_POLICY_SETTINGS = [
         ],
     },
     {
-        key: "products",
-        label: "Products",
+        key: "product",
+        label: "Product",
         controls: [
             { key: "create", label: "Create" },
             { key: "read", label: "Read" },
@@ -105,8 +105,8 @@ export const ROLE_POLICY_SETTINGS = [
         ],
     },
     {
-        key: "product_categories",
-        label: "Product Categories",
+        key: "product_category",
+        label: "Product Category",
         controls: [
             { key: "create", label: "Create" },
             { key: "read", label: "Read" },
@@ -116,19 +116,8 @@ export const ROLE_POLICY_SETTINGS = [
         ],
     },
     {
-        key: "gallery_albums",
-        label: "Gallery Albums",
-        controls: [
-            { key: "create", label: "Create" },
-            { key: "read", label: "Read" },
-            { key: "update", label: "Update" },
-            { key: "delete", label: "Delete" },
-            { key: "restore", label: "Restore" },
-        ],
-    },
-    {
-        key: "gallery_photos",
-        label: "Gallery Photos",
+        key: "gallery",
+        label: "Gallery",
         controls: [
             { key: "create", label: "Create" },
             { key: "read", label: "Read" },
@@ -349,7 +338,7 @@ export const SETUP_SECURITY = [
 ];
 
 // =============== MANAGE CONTENT =============== //
-export const PRODUCTS = (options: any) => [
+export const PRODUCT = (options: any) => [
     { label: "Product Information", type: "title", class: "col-span-12" },
     {
         key: "name",
@@ -389,7 +378,7 @@ export const PRODUCTS = (options: any) => [
         accept: "image/*",
     },
 ];
-export const PRODUCT_CATEGORIES = [
+export const PRODUCT_CATEGORY = [
     { label: "Category Information", type: "title", class: "col-span-12" },
     {
         key: "name",
@@ -422,49 +411,7 @@ export const PRODUCT_CATEGORIES = [
         max: 999,
     },
 ];
-export const GALLERY_ALBUMS = [
-    { label: "Album Information", type: "title", class: "col-span-12" },
-    {
-        key: "name",
-        label: "Name",
-        placeholder: "",
-        type: "text",
-        required: true,
-        class: "col-span-12",
-        min: 2,
-        max: 200,
-    },
-    {
-        key: "description",
-        label: "Description",
-        placeholder: "",
-        type: "textarea",
-        secret: "long-text",
-        class: "col-span-12",
-        max: 500,
-    },
-    {
-        key: "sortOrder",
-        label: "Sort Order",
-        placeholder: "",
-        type: "number",
-        required: false,
-        class: "col-span-12",
-        step: 1,
-        min: 1,
-        max: 999,
-    },
-    {
-        key: "thumbnail",
-        label: "Thumbnail",
-        placeholder: "",
-        type: "image",
-        required: false,
-        class: "col-span-12",
-        accept: "image/*",
-    },
-];
-export const GALLERY_PHOTOS = (options: any) => [
+export const GALLERY = (options: any) => [
     { label: "Photo Information", type: "title", class: "col-span-12" },
     {
         key: "caption",
@@ -647,14 +594,12 @@ export const SETTINGS = (key: string, options: any): any[] => {
             return EMAIL_RECIPIENT;
         case "System Security":
             return SETUP_SECURITY;
-        case "Products":
-            return PRODUCTS(options);
-        case "Product Categories":
-            return PRODUCT_CATEGORIES;
-        case "Gallery Albums":
-            return GALLERY_ALBUMS;
-        case "Gallery Photos":
-            return GALLERY_PHOTOS(options);
+        case "Product":
+            return PRODUCT(options);
+        case "Product Category":
+            return PRODUCT_CATEGORY;
+        case "Gallery":
+            return GALLERY(options);
         case "Contact":
             return CONTACT;
         case "Workflow Process":

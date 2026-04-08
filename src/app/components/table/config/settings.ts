@@ -33,22 +33,17 @@ export const WORK_FLOW_PROCESS = (isRestore: boolean): string[] => {
 };
 
 // =============== MANAGE CONTENT =============== //
-export const PRODUCTS = (isRestore: boolean): string[] => {
+export const PRODUCT = (isRestore: boolean): string[] => {
     return !isRestore
         ? ["Name", "Description", "Category"]
         : ["Name", "Description", "Category", "Deleted By", "Deleted Date"];
 };
-export const PRODUCT_CATEGORIES = (isRestore: boolean): string[] => {
+export const PRODUCT_CATEGORY = (isRestore: boolean): string[] => {
     return !isRestore
         ? ["Name", "Description", "Sort Order"]
         : ["Name", "Description", "Sort Order", "Deleted By", "Deleted Date"];
 };
-export const GALLERY_ALBUMS = (isRestore: boolean): string[] => {
-    return !isRestore
-        ? ["Name", "Description", "Sort Order"]
-        : ["Name", "Description", "Sort Order", "Deleted By", "Deleted Date"];
-};
-export const GALLERY_PHOTOS = (isRestore: boolean): string[] => {
+export const GALLERY = (isRestore: boolean): string[] => {
     return !isRestore
         ? ["Caption", "Album", "Sort Order"]
         : ["Caption", "Album", "Sort Order", "Deleted By", "Deleted Date"];
@@ -71,14 +66,12 @@ export const SETTINGS = (key: string, isRestore: boolean): string[] => {
             return CONTACT(isRestore);
         case "Workflow Process":
             return WORK_FLOW_PROCESS(isRestore);
-        case "Products":
-            return PRODUCTS(isRestore);
-        case "Product Categories":
-            return PRODUCT_CATEGORIES(isRestore);
-        case "Gallery Albums":
-            return GALLERY_ALBUMS(isRestore);
-        case "Gallery Photos":
-            return GALLERY_PHOTOS(isRestore);
+        case "Product":
+            return PRODUCT(isRestore);
+        case "Product Category":
+            return PRODUCT_CATEGORY(isRestore);
+        case "Gallery":
+            return GALLERY(isRestore);
         case "System Security":
             return SETUP_SECURITY;
         default:

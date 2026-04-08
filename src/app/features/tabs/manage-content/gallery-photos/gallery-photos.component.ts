@@ -8,5 +8,5 @@ import { TableComponent } from "../../../../components/table/table.component";
     templateUrl: "./gallery-photos.component.html",
 })
 export class GalleryPhotosComponent {
-    page: Record<string, any> = { key: "GalleryPhoto", label: "Gallery Photos" };
+    page: Record<string, any> = { key: "GalleryPhoto", label: "Gallery" };
 }

@@ -116,27 +116,21 @@ export class TabsComponent {
             link: undefined,
             children: [
                 {
-                    label: "Products",
+                    label: "Product",
                     icon: "assets/icon_transactions.svg",
-                    link: "manage-content/products",
+                    link: "manage-content/product",
                     show: true,
                 },
                 {
-                    label: "Product Categories",
+                    label: "Product Category",
                     icon: "assets/icon_transactions.svg",
-                    link: "manage-content/product-categories",
+                    link: "manage-content/product-category",
                     show: true,
                 },
                 {
-                    label: "Gallery Albums",
+                    label: "Gallery",
                     icon: "assets/icon_transactions.svg",
-                    link: "manage-content/gallery-albums",
-                    show: true,
-                },
-                {
-                    label: "Gallery Photos",
-                    icon: "assets/icon_transactions.svg",
-                    link: "manage-content/gallery-photos",
+                    link: "manage-content/gallery",
                     show: true,
                 },
             ],

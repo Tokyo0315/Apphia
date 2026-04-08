@@ -11,10 +11,9 @@ export const CONTACT: string = `[Inquiry, Name, Email, Contact No]`;
 export const WORK_FLOW_PROCESS: string = `[Workflow Name, Description, Status, Approval Type]`;
 
 // =============== MANAGE CONTENT =============== //
-export const PRODUCTS: string = `[Name, Description, Category]`;
-export const PRODUCT_CATEGORIES: string = `[Name, Description]`;
-export const GALLERY_ALBUMS: string = `[Name, Description]`;
-export const GALLERY_PHOTOS: string = `[Caption, Album]`;
+export const PRODUCT: string = `[Name, Description, Category]`;
+export const PRODUCT_CATEGORY: string = `[Name, Description]`;
+export const GALLERY: string = `[Caption, Album]`;
 
 
 export const FILTERS: Record<string, string> = {
@@ -31,8 +30,7 @@ export const FILTERS: Record<string, string> = {
     "Workflow Process": WORK_FLOW_PROCESS,
 
     // MANAGE CONTENT
-    Products: PRODUCTS,
-    "Product Categories": PRODUCT_CATEGORIES,
-    "Gallery Albums": GALLERY_ALBUMS,
-    "Gallery Photos": GALLERY_PHOTOS,
+    Product: PRODUCT,
+    "Product Category": PRODUCT_CATEGORY,
+    Gallery: GALLERY,
 };

@@ -11,6 +11,7 @@ import { LoadingComponent } from "../loading/loading.component";
 import { CrudModalComponent } from "../crud-modal/crud-modal.component";
 import { ModalComponent } from "../modal/modal.component";
 import { RouteToWorkflowModalComponent } from "../route-to-workflow-modal/route-to-workflow-modal.component";
+import { ApprovalStatusModalComponent } from "../approval-status-modal/approval-status-modal.component";
 
 // ==================== INTERFACES ==================== //
 import { SortItem } from "../../interfaces/sorts";
@@ -41,6 +42,7 @@ import { Extract } from "../../utils/pageHelper";
         CrudModalComponent,
         ModalComponent,
         RouteToWorkflowModalComponent,
+        ApprovalStatusModalComponent,
     ],
     templateUrl: "./table.component.html",
     styleUrl: "./table.component.css",
@@ -105,7 +107,9 @@ export class TableComponent {
     openCRUDModal = false;
     openModal = false;
     openRouteModal = false;
+    openApprovalStatusModal = false;
     routeModalContent: Record<string, any> = {};
+    approvalStatusContent: Record<string, any> = {};
     icon: string = "";
     action: string = "";
     content: Record<string, any> = {};
@@ -441,6 +445,14 @@ export class TableComponent {
     openRouteModalWith(content: Record<string, any>) {
         this.routeModalContent = { ...content };
         this.openRouteModal = true;
+    }
+
+    openApprovalStatusWith(content: Record<string, any>) {
+        this.approvalStatusContent = { ...content };
+        this.openApprovalStatusModal = true;
+    }
+    closeApprovalStatus() {
+        this.openApprovalStatusModal = false;
     }
 
     private callModuleAction(content: Record<string, any>, action: string, workflowId?: number): void {

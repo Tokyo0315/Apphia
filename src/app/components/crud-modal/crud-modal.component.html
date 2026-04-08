@@ -368,7 +368,7 @@
                                                 </ng-container>
 
                                                 <ng-container *ngIf="getFirstError(`${field.key}.${j}.${child.key}`) === 'invalidDomain'">
-                                                    <span class="font-semibold">{{ field.label }}</span> must end with &#64;apphia.com or &#64;gmail.com
+                                                    <span class="font-semibold">{{ field.label }}</span> must end with &#64;apphia.com, &#64;sscgi.com, or &#64;gmail.com
                                                 </ng-container>
 
                                                 <ng-container
@@ -388,7 +388,7 @@
                                                 <ng-container
                                                     *ngIf="getFirstError(`${field.key}.${j}.${child.key}`) === 'invalidDomain' && child.key === 'emailAddress'"
                                                 >
-                                                    <span class="font-semibold">{{ child.label }}</span> must end with &#64;apphia.com or &#64;gmail.com
+                                                    <span class="font-semibold">{{ child.label }}</span> must end with &#64;apphia.com, &#64;sscgi.com, or &#64;gmail.com
                                                 </ng-container>
 
                                                 <ng-container
@@ -675,7 +675,7 @@
                                     </ng-container>
 
                                     <ng-container *ngIf="getFirstError(field.key) === 'invalidDomain'">
-                                        <span class="font-semibold">{{ field.label }}</span> must end with &#64;apphia.com or &#64;gmail.com
+                                        <span class="font-semibold">{{ field.label }}</span> must end with &#64;apphia.com, &#64;sscgi.com, or &#64;gmail.com
                                     </ng-container>
 
                                     <ng-container

@@ -95,7 +95,7 @@ export class CrudModalComponent {
                     error: (err) => this.authService.handleError(err),
                 });
         }
-        // Load product categories for Products module
+        // Load product categories for Product module
         if (this.page["key"] === "Product") {
             const url = Environment.apiUrl + `ProductCategory/GetAll`;
             this.http
@@ -107,13 +107,13 @@ export class CrudModalComponent {
                 )
                 .subscribe({
                     next: (res: any) => {
-                        this.selectOptions = (res["content"] || []).map((c: any) => ({ key: c.id, label: c.name }));
+                        this.selectOptions = (res["content"] || []).map((c: any) => ({ key: c.key, label: c.label }));
                         this.fields = SETTINGS(this.page["label"], this.selectOptions);
                     },
                     error: (err) => this.authService.handleError(err),
                 });
         }
-        // Load gallery albums for Gallery Photos module
+        // Load gallery albums for Gallery module
         if (this.page["key"] === "GalleryPhoto") {
             const url = Environment.apiUrl + `GalleryAlbum/GetAll`;
             this.http
@@ -125,7 +125,7 @@ export class CrudModalComponent {
                 )
                 .subscribe({
                     next: (res: any) => {
-                        this.selectOptions = (res["content"] || []).map((a: any) => ({ key: a.id, label: a.name }));
+                        this.selectOptions = (res["content"] || []).map((a: any) => ({ key: a.key, label: a.label }));
                         this.fields = SETTINGS(this.page["label"], this.selectOptions);
                     },
                     error: (err) => this.authService.handleError(err),
@@ -161,8 +161,8 @@ export class CrudModalComponent {
         ) {
             // Form Setup
             if (this.page["label"] === "User Account") this.fields = SETTINGS(this.page["label"], this.roleOptions);
-            else if (this.page["label"] === "Products") this.fields = SETTINGS(this.page["label"], this.selectOptions);
-            else if (this.page["label"] === "Gallery Photos") this.fields = SETTINGS(this.page["label"], this.selectOptions);
+            else if (this.page["label"] === "Product") this.fields = SETTINGS(this.page["label"], this.selectOptions);
+            else if (this.page["label"] === "Gallery") this.fields = SETTINGS(this.page["label"], this.selectOptions);
             else this.fields = SETTINGS(this.page["label"], undefined);
 
             this.dynamicForm = this.formBuilder.group(this.buildFormControls(this.fields));
@@ -534,12 +534,12 @@ export class CrudModalComponent {
         const validators: ValidatorFn[] = [];
 
         if (field.required) validators.push(Validators.required);
-        if (field.type === "email") validators.push(this.emailDomainValidator("@apphia.com", "@gmail.com"));
+        if (field.type === "email") validators.push(this.emailDomainValidator("@apphia.com", "@sscgi.com", "@gmail.com"));
 
         // Email validator for workflow process approver email addresses
         if (field.key === "emailAddress" && this.page["label"] === "Workflow Process") {
             validators.push(Validators.email);
-            validators.push(this.emailDomainValidator("@apphia.com", "@gmail.com"));
+            validators.push(this.emailDomainValidator("@apphia.com", "@sscgi.com", "@gmail.com"));
         }
 
         if ((field.type === "text" || field.type === "textarea") && field.min != null)
@@ -724,14 +724,10 @@ export class CrudModalComponent {
 
                 switch (this.action) {
                     case "Create":
-                        url += this.thumbnail
-                            ? `/CreateWithThumbnail/${userId[0]}` // FormData endpoint
-                            : `/Create/${userId[0]}`; // JSON endpoint
+                        url += `/Create/${userId[0]}`;
                         break;
                     case "Update":
-                        url += this.thumbnail
-                            ? `/UpdateWithThumbnail/${this.content["id"]}/${userId[0]}` // FormData endpoint
-                            : `/Update/${this.content["id"]}/${userId[0]}`; // JSON endpoint
+                        url += `/Update/${this.content["id"]}/${userId[0]}`;
                         break;
                     default:
                         url += `/${this.action}/${this.content["id"]}/${userId[0]}`;
@@ -744,7 +740,9 @@ export class CrudModalComponent {
                 // If thumbnail exists, send multipart/form-data
                 if (this.thumbnail) {
                     const formData = new FormData();
-                    formData.append("thumbnail", this.thumbnail);
+                    // Use correct field name: Product/GalleryPhoto expect "image", GalleryAlbum expects "thumbnail"
+                    const fileFieldName = this.page["key"] === "GalleryAlbum" ? "thumbnail" : "image";
+                    formData.append(fileFieldName, this.thumbnail);
 
                     Object.keys(dataToEmit).forEach((key) => {
                         // Convert objects/arrays to JSON string for FormData
