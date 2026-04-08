@@ -29,8 +29,8 @@ export class IdleTimeoutModalComponent implements OnInit {
   }
 
   cancel(){
-    this.dialogRef.close()
     clearInterval(this.interval)
     this.idleService.stop = false
+    this.dialogRef.close()
   }
 }

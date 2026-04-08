@@ -9,12 +9,16 @@ export class IdleService {
     private idle$ = new Subject<void>();
 
     public stop = false;
+    private isWatching = false;
     // inactivity timeout in ms
     private idleTime = 3* 60 * 1000; // 3 min
 
     constructor(private ngZone: NgZone) {}
 
     startWatching() {
+        if (this.isWatching) return;
+        this.isWatching = true;
+
         const activityEvents = merge(
             fromEvent(window, "mousemove"),
             fromEvent(window, "keydown"),
