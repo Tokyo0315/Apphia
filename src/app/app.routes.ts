@@ -24,6 +24,7 @@ import { WorkFlowProcessComponent } from "./features/tabs/system-setup/work-flow
 import { ProductsComponent } from "./features/tabs/manage-content/products/products.component";
 import { ProductCategoriesComponent } from "./features/tabs/manage-content/product-categories/product-categories.component";
 import { GalleryPhotosComponent } from "./features/tabs/manage-content/gallery-photos/gallery-photos.component";
+import { GalleryAlbumsComponent } from "./features/tabs/manage-content/gallery-albums/gallery-albums.component";
 
 
 // =============== SECONDARY TABS =============== //
@@ -68,6 +69,7 @@ export const routes: Routes = [
             { path: "manage-content/product", component: ProductsComponent },
             { path: "manage-content/product-category", component: ProductCategoriesComponent },
             { path: "manage-content/gallery", component: GalleryPhotosComponent },
+            { path: "manage-content/gallery-albums", component: GalleryAlbumsComponent },
 
             // ========== REPORTS ========== //
             { path: "reports/audit-trail", component: AuditTrailComponent },

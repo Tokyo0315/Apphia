@@ -13,6 +13,7 @@ export default (editor: Editor, opts: ProductCarouselOptions) => {
         var id = el.getAttribute("id") || "";
         var apiBase = props["pc-apiUrl"] || "";
         var category = props["pc-category"] || "";
+        var productLimit = props["pc-productLimit"] || 8;
         var slidesPerView = props["pc-slidesPerView"] || 4;
         var autoplay = props["pc-autoplay"] || false;
         var spaceBetween = props["pc-spaceBetween"] || 24;
@@ -32,7 +33,7 @@ export default (editor: Editor, opts: ProductCarouselOptions) => {
                 return res.json();
             })
             .then(function (json) {
-                var products = json.content || [];
+                var products = (json.content || []).slice(0, productLimit);
 
                 if (products.length === 0) {
                     el.innerHTML = '<div style="text-align:center;padding:2rem;color:#999;">No products found.</div>';
@@ -136,6 +137,7 @@ export default (editor: Editor, opts: ProductCarouselOptions) => {
     const scriptProps = [
         "pc-apiUrl",
         "pc-category",
+        "pc-productLimit",
         "pc-slidesPerView",
         "pc-autoplay",
         "pc-spaceBetween",
@@ -155,6 +157,16 @@ export default (editor: Editor, opts: ProductCarouselOptions) => {
             changeProp: true,
             options: [{ id: "", name: "All Categories" }],
             default: "",
+        },
+        {
+            type: "number",
+            name: "pc-productLimit",
+            label: "Product Limit",
+            changeProp: true,
+            min: 1,
+            max: 100,
+            step: 1,
+            default: 8,
         },
         {
             type: "number",

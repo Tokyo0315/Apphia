@@ -13,6 +13,7 @@ export const WORK_FLOW_PROCESS: string = `[Workflow Name, Description, Status, A
 // =============== MANAGE CONTENT =============== //
 export const PRODUCT: string = `[Name, Description, Category]`;
 export const PRODUCT_CATEGORY: string = `[Name, Description]`;
+export const GALLERY_ALBUM: string = `[Name, Description]`;
 export const GALLERY: string = `[Caption, Album]`;
 
 
@@ -32,5 +33,6 @@ export const FILTERS: Record<string, string> = {
     // MANAGE CONTENT
     Product: PRODUCT,
     "Product Category": PRODUCT_CATEGORY,
+    "Gallery Albums": GALLERY_ALBUM,
     Gallery: GALLERY,
 };

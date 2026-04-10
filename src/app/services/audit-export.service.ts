@@ -11,9 +11,9 @@ export class AuditExportService {
    * Fetches audit data for export based on type and date range
    * and formats the createdDate similarly to AuditTableService
    */
-  exportAuditData(type: string, startDate: string, endDate: string) {
+  exportAuditData(type: string, startDate: string, endDate: string, filter: string = '') {
     return this.api
-      .getData<any[]>(`Audit/all/${type}?from=${startDate}&to=${endDate}`)
+      .getData<any[]>(`Audit/all/${type}?from=${startDate}&to=${endDate}&filter=${filter}`)
       .pipe(
         map(data =>
           data.map(item => ({

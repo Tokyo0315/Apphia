@@ -43,6 +43,11 @@ export const PRODUCT_CATEGORY = (isRestore: boolean): string[] => {
         ? ["Name", "Description", "Sort Order"]
         : ["Name", "Description", "Sort Order", "Deleted By", "Deleted Date"];
 };
+export const GALLERY_ALBUM = (isRestore: boolean): string[] => {
+    return !isRestore
+        ? ["Name", "Description", "Sort Order"]
+        : ["Name", "Description", "Sort Order", "Deleted By", "Deleted Date"];
+};
 export const GALLERY = (isRestore: boolean): string[] => {
     return !isRestore
         ? ["Caption", "Album", "Sort Order"]
@@ -70,6 +75,8 @@ export const SETTINGS = (key: string, isRestore: boolean): string[] => {
             return PRODUCT(isRestore);
         case "Product Category":
             return PRODUCT_CATEGORY(isRestore);
+        case "Gallery Albums":
+            return GALLERY_ALBUM(isRestore);
         case "Gallery":
             return GALLERY(isRestore);
         case "System Security":

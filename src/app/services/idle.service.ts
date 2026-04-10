@@ -9,6 +9,7 @@ export class IdleService {
     private idle$ = new Subject<void>();
 
     public stop = false;
+    public _dialogSubscribed = false;
     private isWatching = false;
     // inactivity timeout in ms
     private idleTime = 3* 60 * 1000; // 3 min

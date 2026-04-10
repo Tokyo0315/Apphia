@@ -42,10 +42,12 @@ export class AuditTableComponent implements OnInit {
         { value: "UserAccount", viewValue: "User Account" },
         { value: "Role", viewValue: "Role" },
         { value: "SetupSecurity", viewValue: "Setup Security" },
-        { value: "EmailRecepient", viewValue: "Email Recepient" },
+        { value: "EmailRecipient", viewValue: "Email Recipient" },
         { value: "Contact", viewValue: "Contact" },
-        { value: "CareerVacancy", viewValue: "Career Vacancy" },
-        { value: "Applicant", viewValue: "Applicant" },
+        { value: "Product", viewValue: "Product" },
+        { value: "ProductCategory", viewValue: "Product Category" },
+        { value: "GalleryPhoto", viewValue: "Gallery Photo" },
+        { value: "GalleryAlbum", viewValue: "Gallery Album" },
     ];
 
     displayedColumns = [
@@ -93,9 +95,9 @@ export class AuditTableComponent implements OnInit {
 
         this.loadData();
 
-        // Reactive search
-        this.searchSubject.pipe(debounceTime(300)).subscribe((term) => {
-            this.applyFilter(term);
+        // Reactive search (server-side)
+        this.searchSubject.pipe(debounceTime(300)).subscribe(() => {
+            this.loadData();
         });
     }
 
@@ -130,13 +132,13 @@ export class AuditTableComponent implements OnInit {
                 this.selectedAuditType,
                 this.pageSize,
                 this.pageNumber,
+                this.searchTerm,
                 this.formattedStartDate,
                 this.formattedEndDate,
             )
             .subscribe({
                 next: (res) => {
-                    this.auditData = res.data;
-                    this.applyFilter(this.searchTerm);
+                    this.filteredData = res.data;
                     this.totalItems = res.totalCount;
                     this.actionLoading = false;
                 },
@@ -145,10 +147,6 @@ export class AuditTableComponent implements OnInit {
                     this.actionLoading = false;
                 },
             });
-    }
-
-    private applyFilter(term: string) {
-        this.filteredData = this.auditService.filterData(term, this.auditData);
     }
 
     exportToCsv() {

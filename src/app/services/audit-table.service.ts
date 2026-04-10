@@ -8,14 +8,14 @@ export class AuditTableService {
   
     constructor(private api: ApiService) {}
 
-  loadAuditData(type: string, pageSize: number, pageNumber: number, startDate: string, endDate: string) {
+  loadAuditData(type: string, pageSize: number, pageNumber: number, filter: string, startDate: string, endDate: string) {
     return this.api.getData<{
       data: any[];
       totalCount: number;
       pageNumber: number;
       pageSize: number;
     }>(
-      `Audit/${type}?pageSize=${pageSize}&pageNumber=${pageNumber}&from=${startDate}&to=${endDate}`
+      `Audit/${type}?pageSize=${pageSize}&pageNumber=${pageNumber}&filter=${filter}&from=${startDate}&to=${endDate}`
     ).pipe(
       map(res => ({
         ...res,

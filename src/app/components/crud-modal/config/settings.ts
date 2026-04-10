@@ -116,6 +116,17 @@ export const ROLE_POLICY_SETTINGS = [
         ],
     },
     {
+        key: "gallery_albums",
+        label: "Gallery Albums",
+        controls: [
+            { key: "create", label: "Create" },
+            { key: "read", label: "Read" },
+            { key: "update", label: "Update" },
+            { key: "delete", label: "Delete" },
+            { key: "restore", label: "Restore" },
+        ],
+    },
+    {
         key: "gallery",
         label: "Gallery",
         controls: [
@@ -411,6 +422,39 @@ export const PRODUCT_CATEGORY = [
         max: 999,
     },
 ];
+export const GALLERY_ALBUM = [
+    { label: "Album Information", type: "title", class: "col-span-12" },
+    {
+        key: "name",
+        label: "Name",
+        placeholder: "",
+        type: "text",
+        required: true,
+        class: "col-span-12",
+        min: 2,
+        max: 200,
+    },
+    {
+        key: "description",
+        label: "Description",
+        placeholder: "",
+        type: "textarea",
+        secret: "long-text",
+        class: "col-span-12",
+        max: 500,
+    },
+    {
+        key: "sortOrder",
+        label: "Sort Order",
+        placeholder: "",
+        type: "number",
+        required: false,
+        class: "col-span-12",
+        step: 1,
+        min: 1,
+        max: 999,
+    },
+];
 export const GALLERY = (options: any) => [
     { label: "Photo Information", type: "title", class: "col-span-12" },
     {
@@ -598,6 +642,8 @@ export const SETTINGS = (key: string, options: any): any[] => {
             return PRODUCT(options);
         case "Product Category":
             return PRODUCT_CATEGORY;
+        case "Gallery Albums":
+            return GALLERY_ALBUM;
         case "Gallery":
             return GALLERY(options);
         case "Contact":

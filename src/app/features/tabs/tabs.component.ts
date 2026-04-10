@@ -133,6 +133,12 @@ export class TabsComponent {
                     link: "manage-content/gallery",
                     show: true,
                 },
+                {
+                    label: "Gallery Albums",
+                    icon: "assets/icon_transactions.svg",
+                    link: "manage-content/gallery-albums",
+                    show: true,
+                },
             ],
             show: true,
         },

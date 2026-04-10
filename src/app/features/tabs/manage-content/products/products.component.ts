@@ -6,6 +6,7 @@ import { TableComponent } from "../../../../components/table/table.component";
     standalone: true,
     imports: [TableComponent],
     templateUrl: "./products.component.html",
+    styleUrl: "./products.component.css",
 })
 export class ProductsComponent {
     page: Record<string, any> = { key: "Product", label: "Product" };
