@@ -39,9 +39,9 @@ testem.log
 localhost-key.pem
 localhost.pem
 
-# SSL certificates
-ssl.crt
-ssl.key
+# SSL certificates - committed for private-repo KT onboarding
+# ssl.crt
+# ssl.key
 
 # System files
 .DS_Store
