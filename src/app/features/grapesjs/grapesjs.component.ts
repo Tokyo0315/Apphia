@@ -29,6 +29,7 @@ import PresetWebpage from "grapesjs-preset-webpage";
 import ModalButton from "./plugins/modal-button";
 import Sliders from "./plugins/slider";
 import ProductCarousel from "./plugins/product-carousel";
+import GalleryModal from "./plugins/gallery-modal";
 import BlocksBasic from "grapesjs-blocks-basic";
 import Forms from "grapesjs-plugin-forms";
 
@@ -137,6 +138,7 @@ export class GrapesJSComponent {
                     ModalButton,
                     Sliders,
                     (e: any) => ProductCarousel(e, { apiUrl: Environment.apiUrl }),
+                    GalleryModal,
                     BlocksBasic,
                     PresetWebpage,
                     Forms,
